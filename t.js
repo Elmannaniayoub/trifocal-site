@@ -34,9 +34,8 @@ document.addEventListener('submit', function (e) {
   if (btn) { btn.style.pointerEvents = 'none'; btn.textContent = '⏳ جاري الإرسال...'; btn.style.opacity = '.85'; btn.style.animation = 'none'; }
   var value = orderValue(f);
   px('InitiateCheckout', { currency: 'MAD', value: value });
-  var body = new URLSearchParams(new FormData(f));
-  var sent = false;
-  try { sent = navigator.sendBeacon(f.action, body); } catch (err) {}
-  if (!sent) { try { fetch(f.action, { method: 'POST', mode: 'no-cors', body: body, keepalive: true }); } catch (err) {} }
-  setTimeout(function () { location.href = THANK_YOU + '?v=' + value; }, 200);
+  var done = false;
+  var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value; };
+  fetch(f.action, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(f)) }).then(go, go);
+  setTimeout(go, 6000);
 }, true);
