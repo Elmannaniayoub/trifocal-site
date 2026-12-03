@@ -1,5 +1,5 @@
 /* ===== Trif-Ocal site settings ===== */
-var PIXEL_ID = '';   // ← put your Facebook Pixel ID here, between the quotes (numbers only)
+var PIXEL_ID = '1154842660370021';   // ← put your Facebook Pixel ID here, between the quotes (numbers only)
 var THANK_YOU = new URL('orders-complated/', (document.currentScript && document.currentScript.src) || location.href).href;
 /* =================================== */
 
