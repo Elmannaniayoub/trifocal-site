@@ -17,12 +17,17 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // Price from the hidden "الأثمنة" field and the number of colors picked
-function orderValue(f) {
+function orderInfo(f) {
+  var q = f.querySelector('input[type=radio][name="الكمية"]:checked');
+  if (q) {
+    var nums = q.value.match(/\d+/g) || ['149'];
+    return { n: /جوج|زوج|ساعتان|2/.test(q.value) ? 2 : 1, v: +nums[nums.length - 1] };
+  }
   var n = f.querySelectorAll('input[type=checkbox][name^="موديل"]:checked').length || 1;
   var pr = f.querySelector('input[name="الأثمنة"]');
   var v = 149;
   if (pr) { var m = pr.value.match(new RegExp(n + '\\s*=\\s*(\\d+)')); if (m) v = +m[1]; }
-  return v;
+  return { n: n, v: v };
 }
 
 // Send order to Google Sheet in the background, then go to thank-you page at once
@@ -32,10 +37,10 @@ document.addEventListener('submit', function (e) {
   e.preventDefault();
   var btn = f.querySelector('button[type=submit]');
   if (btn) { btn.style.pointerEvents = 'none'; btn.textContent = '⏳ جاري الإرسال...'; btn.style.opacity = '.85'; btn.style.animation = 'none'; }
-  var value = orderValue(f);
+  var info = orderInfo(f), value = info.v;
   px('InitiateCheckout', { currency: 'MAD', value: value });
   var done = false;
   var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value; };
-  fetch(f.action, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(f)) }).then(go, go);
+  fetch(f.action, { method: 'POST', mode: 'no-cors', body: (function(){ var d = new URLSearchParams(new FormData(f)); d.set('العدد', info.n); d.set('الثمن', info.v); return d; })() }).then(go, go);
   setTimeout(go, 6000);
 }, true);
