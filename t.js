@@ -41,6 +41,9 @@ document.addEventListener('submit', function (e) {
   px('InitiateCheckout', { currency: 'MAD', value: value });
   var done = false;
   var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value; };
-  fetch(f.action, { method: 'POST', mode: 'no-cors', body: (function(){ var d = new URLSearchParams(new FormData(f)); d.set('العدد', info.n); d.set('الثمن', info.v); return d; })() }).then(go, go);
-  setTimeout(go, 6000);
+  var body = (function(){ var d = new URLSearchParams(new FormData(f)); d.set('العدد', info.n); d.set('الثمن', info.v); return d; })();
+  // keepalive: the browser keeps sending the order even after the page changes
+  try { fetch(f.action, { method: 'POST', mode: 'no-cors', body: body, keepalive: true }); }
+  catch (err) { try { navigator.sendBeacon(f.action, body); } catch (e2) {} }
+  setTimeout(go, 350);
 }, true);
