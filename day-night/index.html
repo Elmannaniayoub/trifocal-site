@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظارة النهار + نظارة الليل – Trif-Ocal</title>
+<meta name="description" content="نظارة كحلة بولاريزي للنهار + نظارة صفرا للسواقة فالليل • التوصيل فابور • جربها قبل ما تخلصها">
+<link rel="icon" href="../img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="../t.js"></script>
+<style>
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0;background:#111;overflow-x:hidden}
+*{box-sizing:border-box}
+.tf-pk{box-sizing:border-box;direction:rtl;text-align:right;font-family:Cairo,Tahoma,sans-serif;color:#fff;padding:18px 12px 30px;background:linear-gradient(180deg,#1b1b1b,#0f0f0f)}
+.tf-pk *{box-sizing:border-box;margin:0}
+.tf-pk form{max-width:520px;margin:0 auto}
+.tf-ck{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tf-pic{position:relative;border-radius:22px;overflow:hidden;border:3px solid #ffc928;box-shadow:0 14px 34px rgba(0,0,0,.5);aspect-ratio:1.85/1;background:#222}
+.tf-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.tf-pr{position:absolute;top:8px;left:50%;transform:translateX(-50%);text-align:center;background:rgba(10,10,10,.88);border:2px solid #ffc928;border-radius:16px;padding:2px 16px 5px;line-height:1.25;white-space:nowrap}
+.tf-p{font-size:20px;font-weight:900;color:#ffc928}
+.tf-p span{display:none}
+.tf-p .tf-p1{display:inline}
+form:has(.tf-ck:checked~.tf-ck:checked) .tf-p .tf-p1{display:none}
+form:has(.tf-ck:checked~.tf-ck:checked) .tf-p .tf-p2{display:inline}
+form:not(:has(.tf-ck:checked)) .tf-p .tf-p1{display:none}
+form:not(:has(.tf-ck:checked)) .tf-p .tf-p0{display:inline}
+.tf-pr small{display:block;font-size:12.5px;font-weight:700;color:#ddd}
+.tf-hint{text-align:center;font-size:15px;font-weight:800;margin:14px 0 8px;color:#fff}
+.tf-ths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tf-th{position:relative;display:block;cursor:pointer;text-align:center;border:3px solid #333;border-radius:16px;overflow:hidden;background:#1e1e1e}
+.tf-th img{width:100%;aspect-ratio:10/7;object-fit:cover;display:block}
+.tf-th b{display:block;font-size:15px;padding:3px 2px 0;line-height:1.4}
+.tf-th small{display:block;font-size:12px;color:#bbb;padding-bottom:6px;font-weight:700}
+.tf-th i{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:#ffc928;color:#111;font-style:normal;font-size:15px;font-weight:900;display:none;place-items:center}
+#mday:checked~.tf-fw .tf-tday,#mnight:checked~.tf-fw .tf-tnight{border-color:#ffc928}
+#mday:checked~.tf-fw .tf-tday i,#mnight:checked~.tf-fw .tf-tnight i{display:grid}
+.tf-deal{margin-top:10px;text-align:center;background:#ffc928;color:#111;border-radius:14px;padding:5px 8px 8px;font-weight:900;font-size:15.5px;line-height:1.5}
+.tf-card{background:#fff;border-radius:20px;padding:14px;margin-top:14px;color:#222}
+.tf-fi{display:block;width:100%;border:2px solid #e4e4e4;border-radius:14px;padding:11px 14px;font-family:inherit;font-size:17px;background:#fafafa;color:#222;outline:none;margin-bottom:10px}
+.tf-fi:focus{border-color:#ffc928}
+.tf-btn{display:block;width:100%;border:0;border-radius:60px;padding:12px 10px 15px;background:linear-gradient(90deg,#ffc928,#ffb000);color:#111;font-family:inherit;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 8px 18px rgba(255,176,0,.35)}
+.tf-warn{display:none;text-align:center;color:#b3261e;font-weight:800;font-size:15px;margin-bottom:8px}
+form:not(:has(.tf-ck:checked)) .tf-warn{display:block}
+form:not(:has(.tf-ck:checked)) .tf-btn{opacity:.4;pointer-events:none}
+.tf-note{text-align:center;font-size:13.5px;color:#666;margin-top:8px;font-weight:700}
+.more{text-align:center;font-family:Cairo,Tahoma,sans-serif;color:#ffc928;font-weight:800;font-size:15px;padding:4px 0 0;background:#0f0f0f}
+.tf-bf{direction:rtl;font-family:Cairo,Tahoma,sans-serif;color:#eee;font-size:16.5px;line-height:1.8;padding:24px 14px 40px;background:#0f0f0f}
+.tf-in{max-width:540px;margin:0 auto}
+.tf-h{text-align:center;margin:30px 0 16px}
+.tf-h h2{margin:0;font-size:27px;line-height:1.35;color:#fff}
+.tf-h h2 span{color:#ffc928}
+.tf-h p{margin:4px 0 0;color:#aaa;font-size:15px}
+.tf-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tf-chips div{background:#1c1c1c;border:1px solid #2c2c2c;border-radius:14px;text-align:center;padding:9px 4px;font-size:13.5px;font-weight:800;line-height:1.5}
+.tf-chips i{display:block;font-style:normal;font-size:20px}
+.tf-ft{display:grid;grid-template-columns:44% 1fr;align-items:center;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;overflow:hidden;margin-bottom:12px}
+.tf-ft img{width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.tf-ft div{padding:12px 14px}
+.tf-ft h3{margin:0 0 2px;font-size:19px;color:#ffc928}
+.tf-ft p{margin:0;font-size:14.5px;color:#bbb;line-height:1.7}
+.tf-ft.r{grid-template-columns:1fr 44%}
+.tf-ft.r img{order:2}
+.tf-lad{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tf-lad div{position:relative;background:#1a1a1a;border:2px solid #2c2c2c;border-radius:18px;text-align:center;padding:14px 4px 12px;line-height:1.35}
+.tf-lad b{display:block;font-size:15px}
+.tf-lad strong{display:block;font-size:34px;font-weight:900;color:#ffc928}
+.tf-lad span{font-size:13px;color:#aaa}
+.tf-lad em{display:block;font-style:normal;font-size:13px;font-weight:800;color:#5be38a;margin-top:3px}
+.tf-lad .best{border-color:#ffc928}
+.tf-lad .best:before{content:"الأكثر طلباً";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#ffc928;color:#111;font-size:12px;font-weight:900;padding:0 12px 2px;border-radius:20px;white-space:nowrap}
+.tf-steps{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;padding:14px 16px}
+.tf-steps div{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-weight:700;font-size:15.5px}
+.tf-steps b{flex:0 0 30px;height:30px;border-radius:50%;background:#ffc928;color:#111;display:grid;place-items:center;font-size:15px}
+.tf-go{display:block;margin:26px auto 0;max-width:420px;text-align:center;text-decoration:none;background:linear-gradient(90deg,#ffc928,#ffb000);color:#111;font-weight:900;font-size:22px;border-radius:60px;padding:12px 18px 15px}
+.tf-go small{display:block;font-size:13.5px;font-weight:700;margin-top:-2px}
+.tf-wa{display:block;text-align:center;color:#25d366;font-weight:800;margin-top:16px;text-decoration:none;font-size:15px}
+.n{direction:ltr;unicode-bidi:isolate}
+</style>
+</head><body data-page="product">
+
+<div class="tf-pk" id="order"><form action="https://script.google.com/macros/s/AKfycbyZqEClmS7FjhlY4qy6xOH4J3c1-ZdD7uYYAQ2Y-Swn9dBIeH88DzP36v_nhFP2EzfGtg/exec" method="POST" accept-charset="UTF-8">
+<input type="hidden" name="المنتج" value="نظارة النهار + نظارة الليل">
+<input type="hidden" name="produit" value="Lunettes Jour (polarisées photochromiques) + Nuit (jaunes)">
+<input type="hidden" name="slug" value="day-night">
+<input type="hidden" name="الأثمنة" value="1 = 149 درهم / 2 = 199 درهم">
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<input type="checkbox" class="tf-ck" id="mday" name="موديل كحلة (النهار)" value="نعم" checked><input type="checkbox" class="tf-ck" id="mnight" name="موديل صفرا (الليل)" value="نعم" checked>
+<div class="tf-fw">
+<div class="tf-pic"><img src="../img/dn/main.jpg" alt="نظارة النهار ونظارة الليل"><div class="tf-pr"><div class="tf-p"><span class="tf-p0">اختار نظارة</span><span class="tf-p1"><span class="n" style="display:inline">149</span> درهم</span><span class="tf-p2">الجوج ب <span class="n" style="display:inline">199</span> درهم</span></div><small>جربها قبل ما تخلصها</small></div></div>
+<div class="tf-hint">اختار وحدة ولا خود الجوج 👇</div>
+<div class="tf-ths">
+<label for="mday" class="tf-th tf-tday"><img src="../img/dn/day.jpg" alt="الكحلة للنهار"><b>☀️ الكحلة • النهار</b><small>بولاريزي + فوطوكروميك</small><i>✓</i></label>
+<label for="mnight" class="tf-th tf-tnight"><img src="../img/dn/night.jpg" alt="الصفرا لليل"><b>🌙 الصفرا • الليل</b><small>للسواقة فالليل</small><i>✓</i></label>
+</div>
+<div class="tf-deal">وحدة ب <span class="n">149</span> درهم • الجوج (نهار + ليل) ب <span class="n">199</span> درهم</div>
+<div class="tf-card">
+<input class="tf-fi" type="text" name="الاسم" required placeholder="الاسم الكامل">
+<input class="tf-fi" type="tel" name="الهاتف" required pattern="[0-9+ ]{9,16}" title="دخل رقم الهاتف، مثلا 0612345678" placeholder="رقم الهاتف">
+<input class="tf-fi" type="text" name="المدينة" required placeholder="المدينة">
+<input class="tf-fi" type="text" name="العنوان" required placeholder="العنوان (الحي، الزنقة، رقم الدار)">
+<div class="tf-warn">اختار نظارة وحدة على الأقل</div>
+<button type="submit" class="tf-btn">اطلب دابا</button>
+<div class="tf-note">التوصيل فابور • الخلاص عند الاستلام</div>
+</div></div></form></div>
+
+<div class="more">👇 تفاصيل أكثر</div>
+<div class="tf-bf"><div class="tf-in">
+<div class="tf-chips"><div><i>🚚</i>التوصيل فابور لجميع المدن</div><div><i>👓</i>جربها قبل ما تخلصها</div><div><i>💵</i>الخلاص عند الاستلام</div></div>
+
+<div class="tf-h"><h2>نظارة <span>للنهار</span>… ونظارة <span>لليل</span></h2><p>جوج نظارات لكل وقت ديال السواقة</p></div>
+<div class="tf-ft"><img src="../img/dn/polar.jpg" alt="نظارة بولاريزي" loading="lazy"><div><h3>☀️ الكحلة: بولاريزي</h3><p>كتحيد الريفلي ديال الشمس من الطريق والزاج، وعينيك كيبقاو مرتاحين.</p></div></div>
+<div class="tf-ft r"><img src="../img/dn/day.jpg" alt="فوطوكروميك" loading="lazy"><div><h3>🌞 فوطوكروميك</h3><p>كتغمق بوحدها مع الشمس، وكتفتح ملي كيقل الضو.</p></div></div>
+<div class="tf-ft"><img src="../img/dn/road.jpg" alt="السواقة فالليل" loading="lazy"><div><h3>🌙 الصفرا: للسواقة فالليل</h3><p>كتنقص الضو ديال الطوموبيلات اللي كيعمي، والطريق كتبان مزيان.</p></div></div>
+<div class="tf-ft r"><img src="../img/dn/flex.jpg" alt="إطار مرن" loading="lazy"><div><h3>💪 إطار مرن وخفيف</h3><p>مريحة فالوجه، وما كتحسش بيها حتى فالطريق الطويلة.</p></div></div>
+
+<div class="tf-h"><h2>خود <span>الجوج</span> ووفر</h2></div>
+<div class="tf-lad">
+<div><b>نظارة وحدة</b><strong class="n">149</strong><span>درهم</span></div>
+<div class="best"><b>الجوج (نهار + ليل)</b><strong class="n">199</strong><span>درهم</span><em>وفر <span class="n">99</span> درهم</em></div>
+</div>
+
+<div class="tf-h"><h2>كيفاش <span>كتطلب</span>؟</h2></div>
+<div class="tf-steps">
+<div><b>1</b>عمر الفورمولير ب سميتك ونمرتك</div>
+<div><b>2</b>كنعيطو ليك باش نأكدو الطلب</div>
+<div><b>3</b>كتوصلك لباب الدار فابور</div>
+<div><b>4</b>جربها قدام الموزع، وعاد خلص</div>
+</div>
+<a class="tf-go" href="#order">اطلب دابا<small>التوصيل فابور • الخلاص عند الاستلام</small></a>
+<a class="tf-wa" href="https://wa.me/212697954815">💬 واتساب: <span class="n">06 97 95 48 15</span></a>
+</div></div>
+</body></html>
