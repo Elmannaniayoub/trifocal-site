@@ -17,12 +17,12 @@ body{font-family:Cairo,Tahoma,sans-serif;color:#1d1d1d;direction:rtl}
 /* HERO */
 .tf-pk{box-sizing:border-box;padding:12px 0 22px}
 .tf-pk *{box-sizing:border-box;margin:0}
-.hero{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 78% 18%,#fff6c9 0,#ffe27a 18%,#ffc93c 42%,#ff9f43 100%);aspect-ratio:4/5;box-shadow:0 16px 36px rgba(217,108,90,.22)}
+.hero{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 78% 18%,#fff6c9 0,#ffe27a 18%,#ffc93c 42%,#ff9f43 100%);aspect-ratio:1/1;box-shadow:0 16px 36px rgba(217,108,90,.22)}
 .hero:before{display:none;content:"";position:absolute;top:-60px;right:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#fffbe6 0,rgba(255,251,230,0) 70%)}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .chip{position:absolute;background:#fff;color:#1d1d1d;font-weight:900;font-size:14.5px;padding:4px 12px 6px;border-radius:30px;box-shadow:0 6px 14px rgba(0,0,0,.12);white-space:nowrap}
-.c1{top:14px;right:14px}.c2{top:54px;right:14px}.c3{bottom:16px;left:14px;background:#1d1d1d;color:#f6c3a8}
-.price{position:absolute;bottom:14px;right:14px;background:#fff;border-radius:20px;padding:6px 14px 8px;text-align:center;line-height:1.1;box-shadow:0 8px 18px rgba(0,0,0,.15)}
+.c1{top:14px;right:14px}.c2{top:54px;right:14px}.c3{bottom:14px;left:50%;transform:translateX(-50%);background:#1d1d1d;color:#f6c3a8}
+.price{position:absolute;top:14px;left:14px;background:#fff;border-radius:20px;padding:6px 14px 8px;text-align:center;line-height:1.1;box-shadow:0 8px 18px rgba(0,0,0,.15)}
 .price b{display:block;font-size:40px;font-weight:900;color:#e63946}
 .price b small{font-size:17px;color:#1d1d1d}
 .price>span{font-size:14px;font-weight:800}
@@ -105,6 +105,15 @@ form:has(#mb:checked):has(#mk:checked) .deal span.y{display:none}
 .warn{display:none;text-align:center;color:#b3261e;font-weight:900;font-size:15px;margin-bottom:8px}
 form:not(:has(.tf-rd:checked)) .warn{display:block}
 form:not(:has(.tf-rd:checked)) .btn{opacity:.4;pointer-events:none}
+.tt2{text-align:center;font-size:16px;font-weight:900;margin:10px 0 8px}
+.tt2>span{display:inline-block;background:#e7f8ec;color:#138a36;font-size:13.5px;padding:0 10px 2px;border-radius:12px;margin-right:4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.col{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:2.5px solid #f0ddd3;border-radius:16px;padding:6px 8px;cursor:pointer}
+.col img{height:58px;width:auto;display:block}
+.col b{font-size:15.5px;font-weight:900}
+.col i{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:#d96c5a;color:#fff;font-style:normal;font-size:14px;font-weight:900;display:none;place-items:center}
+#mb:checked~.cols .fb,#mk:checked~.cols .fk{border-color:#d96c5a;background:#fff1ea}
+#mb:checked~.cols .fb i,#mk:checked~.cols .fk i{display:grid}
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;box-shadow:0 -8px 24px rgba(0,0,0,.12);padding:8px 12px 10px;transform:translateY(110%);transition:transform .25s}
 .sticky.on{transform:none}
 .sticky a{display:flex;align-items:center;justify-content:center;gap:10px;max-width:500px;margin:0 auto;text-decoration:none;background:linear-gradient(90deg,#d96c5a,#f0a07a);color:#fff;border-radius:16px;padding:9px 10px 11px;font-weight:900;font-size:20px}
@@ -121,17 +130,14 @@ form:not(:has(.tf-rd:checked)) .btn{opacity:.4;pointer-events:none}
 
 <div class="hero"><img src="../img/vw/hero.jpg" alt="ساعة ڤينتاج البنية والكحلة">
 <span class="chip c1">✨ ستيل ڤينتاج</span><span class="chip c2">🤎🖤 جوج ألوان</span>
-<span class="chip c3">🚚 التوصيل فابور</span>
+<span class="chip c3">🤍 جربيها قبل ما تخلصيها</span>
 <div class="price"><b><span class="n">199</span> <small>درهم</small></b><span>الجوج ب <span class="n">299</span></span></div></div>
-<div class="try"><i>🤍</i><b>جربيها قبل ما تخلصيها</b></div>
-
-<div class="tt">اختاري <span>اللون</span> ولا خوذي الجوج 👇</div>
+<div class="tt2">اختاري اللون 👇 <span>الجوج ب <span class="n">299</span> بلاصة <span class="n">398</span></span></div>
 <input type="checkbox" class="tf-rd" name="موديل البنية" id="mb" value="نعم" checked>
 <input type="checkbox" class="tf-rd" name="موديل الكحلة" id="mk" value="نعم" checked>
-<div class="ofs">
-<div class="deal"><span class="y">🎁 خوذي الجوج ب <span class="n">299</span> درهم بلاصة <span class="n">398</span></span><span class="x">🎁 الجوج ب <span class="n">299</span> درهم • وفرتي <span class="n">99</span> درهم ✅</span></div>
-<label for="mb" class="of fb"><span class="ck"></span><span class="im w"><img src="../img/vw/brown.png" alt=""></span><span class="tx"><b>🤎 البنية</b><small>وجه كريمي، إطار روز غولد</small></span><span class="pz"><b class="n">199</b><small>درهم</small></span></label>
-<label for="mk" class="of fk"><span class="ck"></span><span class="im w"><img src="../img/vw/black.png" alt=""></span><span class="tx"><b>🖤 الكحلة</b><small>وجه زرق فاتح، إطار فضي</small></span><span class="pz"><b class="n">199</b><small>درهم</small></span></label>
+<div class="cols">
+<label for="mb" class="col fb"><i>✓</i><img src="../img/vw/brown.png" alt="البنية"><b>🤎 البنية</b></label>
+<label for="mk" class="col fk"><i>✓</i><img src="../img/vw/black.png" alt="الكحلة"><b>🖤 الكحلة</b></label>
 </div>
 
 <div class="card">
