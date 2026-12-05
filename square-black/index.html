@@ -114,7 +114,7 @@ form:not(:has(.tf-rd:checked)) .btn{opacity:.4;pointer-events:none}
 .col i{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:#ff8a00;color:#fff;font-style:normal;font-size:14px;font-weight:900;display:none;place-items:center}
 #mb:checked~.cols .fb,#mk:checked~.cols .fk{border-color:#ff8a00;background:#fffbea}
 #mb:checked~.cols .fb i,#mk:checked~.cols .fk i{display:grid}
-:root{--ac:#ff8a00;--acbg:#fffbea}.cols{grid-template-columns:repeat(2,1fr)!important}.col{flex-direction:column;gap:2px!important;padding:6px 4px 6px!important;text-align:center}.col img{height:34px!important;max-width:100%;object-fit:contain}.col b{font-size:14px!important;line-height:1.3}.col small{display:block;font-size:15px;font-weight:900;color:#e63946;line-height:1.1}.col i{background:var(--ac)!important}#q2:checked~.cols .c-q2{border-color:var(--ac);background:var(--acbg)}#q2:checked~.cols .c-q2 i{display:grid}#q1:checked~.cols .c-q1{border-color:var(--ac);background:var(--acbg)}#q1:checked~.cols .c-q1 i{display:grid}
+:root{--ac:#ff8a00;--acbg:#fffbea}.cols{grid-template-columns:repeat(2,1fr)!important}.col{flex-direction:column;gap:2px!important;padding:6px 4px 6px!important;text-align:center}.col img{height:34px!important;max-width:100%;object-fit:contain}.col b{font-size:14px!important;line-height:1.3}.col small{display:block;font-size:15px;font-weight:900;color:#e63946;line-height:1.1}.col i{background:var(--ac)!important}#q2:checked~.cols .c-q2{border-color:var(--ac);background:var(--acbg)}#q2:checked~.cols .c-q2 i{display:grid}#q1:checked~.cols .c-q1{border-color:var(--ac);background:var(--acbg)}#q1:checked~.cols .c-q1 i{display:grid}.c1,.c2{display:none}.gift{position:absolute;z-index:3;right:12px;top:12px;width:138px;background:#fff;border:2.5px solid var(--ac);border-radius:16px;padding:6px 6px 5px;text-align:center;box-shadow:0 8px 18px rgba(0,0,0,.2);line-height:1.25}.hero .gift img{position:static;inset:auto;width:100%;height:auto;object-fit:contain;display:block;margin:2px 0 3px}.gift b{display:block;font-size:13px;font-weight:900;color:#1d1d1d;white-space:nowrap}.gift small{display:block;font-size:11px;font-weight:800;color:#666}.gift .pl{position:absolute;top:-11px;left:-11px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;font-weight:900;font-size:17px;line-height:22px}
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;box-shadow:0 -8px 24px rgba(0,0,0,.12);padding:8px 12px 10px;transform:translateY(110%);transition:transform .25s}
 .sticky.on{transform:none}
 .sticky a{display:flex;align-items:center;justify-content:center;gap:10px;max-width:500px;margin:0 auto;text-decoration:none;background:linear-gradient(90deg,#ff8a00,#ffb400);color:#fff;border-radius:16px;padding:9px 10px 11px;font-weight:900;font-size:20px}
@@ -131,7 +131,7 @@ form:not(:has(.tf-rd:checked)) .btn{opacity:.4;pointer-events:none}
 
 <div class="hero"><img src="../img/sq/hero.jpg" alt="نظارة شمس مربعة كحلة بولاريزي">
 <span class="chip c1">✅ بولاريزي</span><span class="chip c2">😎 ستيل مربع</span>
-<span class="chip c3">👓 جربها قبل ما تخلصها</span>
+<div class="gift"><span class="pl">+</span><img src="../img/gift/case_brown.png" alt="علبة هدية"><b>🎁 علبة هدية فابور</b><small>مع كل نظارة</small></div><span class="chip c3">👓 جربها قبل ما تخلصها</span>
 <div class="price"><b><span class="n">99</span> <small>درهم</small></b><span>الجوج ب <span class="n">149</span></span></div></div>
 
 <div class="tt2">اختار العرض 👇 <span>الجوج ب <span class="n">149</span> بلاصة <span class="n">198</span></span></div>
@@ -177,7 +177,7 @@ form:not(:has(.tf-rd:checked)) .btn{opacity:.4;pointer-events:none}
 <details><summary>واش نقدر نجربها قبل ما نخلص؟</summary><p>إيه، كتجربها قدام الموزع. إلا عجباتك خلص، إلا ما عجباتكش رجعها.</p></details>
 <details><summary>شحال التوصيل؟</summary><p>التوصيل فابور لجميع المدن.</p></details>
 <details><summary>كيفاش نخلص؟</summary><p>كتخلص عند الاستلام، فالدار.</p></details>
-<details><summary>واش بولاريزي بصح؟</summary><p>إيه، شوف التيست: من وراها التصويرة كتبان.</p></details>
+<details><summary>واش العلبة فابور؟</summary><p>إيه، علبة هدية فابور مع كل نظارة 🎁</p></details><details><summary>واش بولاريزي بصح؟</summary><p>إيه، شوف التيست: من وراها التصويرة كتبان.</p></details>
 </div>
 
 <a class="go" href="#order">اطلب دابا<small>جربها قبل ما تخلصها</small></a>

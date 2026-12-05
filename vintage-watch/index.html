@@ -114,6 +114,7 @@ form:not(:has(.tf-rd:checked)) .btn{opacity:.4;pointer-events:none}
 .col i{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:#d96c5a;color:#fff;font-style:normal;font-size:14px;font-weight:900;display:none;place-items:center}
 #mb:checked~.cols .fb,#mk:checked~.cols .fk{border-color:#d96c5a;background:#fff1ea}
 #mb:checked~.cols .fb i,#mk:checked~.cols .fk i{display:grid}
+.c1,.c2{display:none}.gift{position:absolute;z-index:3;right:12px;top:12px;width:120px;background:#fff;border:2.5px solid #d96c5a;border-radius:16px;padding:6px 6px 5px;text-align:center;box-shadow:0 8px 18px rgba(0,0,0,.2);line-height:1.25}.hero .gift img{position:static;inset:auto;width:auto;max-height:84px;height:auto;max-width:100%;object-fit:contain;display:block;margin:0 auto 3px}.gift b{display:block;font-size:13px;font-weight:900;color:#1d1d1d;white-space:nowrap}.gift small{display:block;font-size:11px;font-weight:800;color:#666}.gift .pl{position:absolute;top:-11px;left:-11px;width:24px;height:24px;border-radius:50%;background:#d96c5a;color:#fff;font-weight:900;font-size:17px;line-height:22px}
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;box-shadow:0 -8px 24px rgba(0,0,0,.12);padding:8px 12px 10px;transform:translateY(110%);transition:transform .25s}
 .sticky.on{transform:none}
 .sticky a{display:flex;align-items:center;justify-content:center;gap:10px;max-width:500px;margin:0 auto;text-decoration:none;background:linear-gradient(90deg,#d96c5a,#f0a07a);color:#fff;border-radius:16px;padding:9px 10px 11px;font-weight:900;font-size:20px}
@@ -130,7 +131,7 @@ form:not(:has(.tf-rd:checked)) .btn{opacity:.4;pointer-events:none}
 
 <div class="hero"><img src="../img/vw/hero.jpg" alt="ساعة ڤينتاج البنية والكحلة">
 <span class="chip c1">✨ ستيل ڤينتاج</span><span class="chip c2">🤎🖤 جوج ألوان</span>
-<span class="chip c3">🤍 جربيها قبل ما تخلصيها</span>
+<div class="gift"><span class="pl">+</span><img src="../img/gift/watch_box.jpg" alt="علبة هدية"><b>🎁 علبة هدية فابور</b><small>مع كل ساعة</small></div><span class="chip c3">🤍 جربيها قبل ما تخلصيها</span>
 <div class="price"><b><span class="n">199</span> <small>درهم</small></b><span>الجوج ب <span class="n">299</span></span></div></div>
 <div class="tt2">اختاري اللون 👇 <span>الجوج ب <span class="n">299</span> بلاصة <span class="n">398</span></span></div>
 <input type="checkbox" class="tf-rd" name="موديل البنية" id="mb" value="نعم" checked>
@@ -181,7 +182,7 @@ form:not(:has(.tf-rd:checked)) .btn{opacity:.4;pointer-events:none}
 <details><summary>واش نقدر نجربها قبل ما نخلص؟</summary><p>إيه، كتجربيها قدام الموزع. إلا عجباتك خلصي، إلا ما عجباتكش رديها.</p></details>
 <details><summary>شحال التوصيل؟</summary><p>التوصيل فابور لجميع المدن.</p></details>
 <details><summary>كيفاش نخلص؟</summary><p>كتخلصي عند الاستلام، فالدار.</p></details>
-<details><summary>واش نقدر ناخد جوج ألوان؟</summary><p>إيه، الجوج (البنية + الكحلة) غير ب <span class="n">299</span> درهم.</p></details>
+<details><summary>واش العلبة فابور؟</summary><p>إيه، علبة هدية فابور مع كل ساعة 🎁</p></details><details><summary>واش نقدر ناخد جوج ألوان؟</summary><p>إيه، الجوج (البنية + الكحلة) غير ب <span class="n">299</span> درهم.</p></details>
 </div>
 
 <a class="go" href="#order">اطلبي دابا<small>جربيها قبل ما تخلصيها</small></a>
