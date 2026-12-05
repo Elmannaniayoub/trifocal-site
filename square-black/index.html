@@ -17,12 +17,12 @@ body{font-family:Cairo,Tahoma,sans-serif;color:#1d1d1d;direction:rtl}
 /* HERO */
 .tf-pk{box-sizing:border-box;padding:12px 0 22px}
 .tf-pk *{box-sizing:border-box;margin:0}
-.hero{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 78% 18%,#fff6c9 0,#ffe27a 18%,#ffc93c 42%,#ff9f43 100%);aspect-ratio:4/5;box-shadow:0 16px 36px rgba(255,140,0,.25)}
+.hero{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 78% 18%,#fff6c9 0,#ffe27a 18%,#ffc93c 42%,#ff9f43 100%);aspect-ratio:1/1;box-shadow:0 16px 36px rgba(255,140,0,.25)}
 .hero:before{display:none;content:"";position:absolute;top:-60px;right:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#fffbe6 0,rgba(255,251,230,0) 70%)}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
 .chip{position:absolute;background:#fff;color:#1d1d1d;font-weight:900;font-size:14.5px;padding:4px 12px 6px;border-radius:30px;box-shadow:0 6px 14px rgba(0,0,0,.12);white-space:nowrap}
-.c1{top:14px;right:14px}.c2{top:54px;right:14px}.c3{bottom:16px;left:14px;background:#1d1d1d;color:#ffd23f}
-.price{position:absolute;bottom:14px;right:14px;background:#fff;border-radius:20px;padding:6px 14px 8px;text-align:center;line-height:1.1;box-shadow:0 8px 18px rgba(0,0,0,.15)}
+.c1{top:14px;right:14px}.c2{top:54px;right:14px}.c3{bottom:14px;left:50%;transform:translateX(-50%);background:#1d1d1d;color:#f6c3a8}
+.price{position:absolute;top:14px;left:14px;background:#fff;border-radius:20px;padding:6px 14px 8px;text-align:center;line-height:1.1;box-shadow:0 8px 18px rgba(0,0,0,.15)}
 .price b{display:block;font-size:40px;font-weight:900;color:#e63946}
 .price b small{font-size:17px;color:#1d1d1d}
 .price>span{font-size:14px;font-weight:800}
@@ -33,9 +33,9 @@ body{font-family:Cairo,Tahoma,sans-serif;color:#1d1d1d;direction:rtl}
 .tt span{color:#ff8a00}
 .tf-rd{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .of{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border:2.5px solid #eee3cf;border-radius:20px;padding:12px 12px;margin-bottom:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.04);transition:.15s}
-.of .ck{flex:0 0 26px;height:26px;border-radius:50%;border:2.5px solid #c9bda8;display:grid;place-items:center;background:#fff}
+.of .ck{flex:0 0 26px;height:26px;border-radius:8px;border:2.5px solid #c9bda8;display:grid;place-items:center;background:#fff}
 .of .ck:after{content:"✓";font-size:16px;font-weight:900;color:#fff;display:none}
-.of .im{flex:0 0 84px;height:52px;position:relative}
+.of .im{flex:0 0 52px;height:78px;position:relative}.of .im.w img{position:static;width:auto;height:78px;display:block;margin:0 auto}
 .of .im img{position:absolute;width:74px}
 .of .im img:first-child{top:0;right:0}.of .im img+img{bottom:0;left:0}
 .of .im.one img{width:84px;top:12px}
@@ -48,9 +48,9 @@ body{font-family:Cairo,Tahoma,sans-serif;color:#1d1d1d;direction:rtl}
 .of .pz s{display:block;font-size:12.5px;color:#999;font-weight:700;text-decoration:none}
 .bdg{position:absolute;top:-12px;right:16px;background:#e63946;color:#fff;font-size:12.5px;font-weight:900;padding:1px 12px 3px;border-radius:20px}
 .sv{display:inline-block;margin-top:3px;background:#e7f8ec;color:#138a36;font-size:12.5px;font-weight:900;padding:0 9px 2px;border-radius:10px}
-#o2:checked~.ofs .f2,#od:checked~.ofs .fd{border-color:#ffb400;background:#fffbea;box-shadow:0 8px 20px rgba(255,180,0,.22)}
-#o2:checked~.ofs .f2 .ck,#od:checked~.ofs .fd .ck{background:#ffb400;border-color:#ffb400}
-#o2:checked~.ofs .f2 .ck:after,#od:checked~.ofs .fd .ck:after{display:block}
+#mb:checked~.ofs .fb,#mk:checked~.ofs .fk{border-color:#ffb400;background:#fffbea;box-shadow:0 8px 20px rgba(255,180,0,.22)}
+#mb:checked~.ofs .fb .ck,#mk:checked~.ofs .fk .ck{background:#ffb400;border-color:#ffb400}
+#mb:checked~.ofs .fb .ck:after,#mk:checked~.ofs .fk .ck:after{display:block}
 .card{background:#fff;border-radius:24px;padding:18px 14px 14px;margin-top:4px;box-shadow:0 10px 30px rgba(0,0,0,.07);border:1px solid #f1e6d2}
 .card h3{text-align:center;font-size:18px;font-weight:900;margin-bottom:12px}
 .f{position:relative;margin-bottom:10px}
@@ -95,10 +95,26 @@ body{font-family:Cairo,Tahoma,sans-serif;color:#1d1d1d;direction:rtl}
 .faq summary:after{content:"+";float:left;color:#ff8a00;font-size:20px;line-height:1}
 .faq details[open] summary:after{content:"−"}
 .faq p{margin:6px 0 0;color:#555;font-weight:700;font-size:14.5px}
-.go{display:block;margin:24px auto 0;text-align:center;text-decoration:none;background:linear-gradient(90deg,#ff8a00,#ffb400);color:#fff;font-weight:900;font-size:23px;border-radius:18px;padding:12px 18px 14px;box-shadow:0 12px 24px rgba(255,138,0,.35)}
+.go{display:block;margin:24px auto 0;text-align:center;text-decoration:none;background:linear-gradient(90deg,#ff8a00,#ffb400);color:#fff;font-weight:900;font-size:23px;border-radius:18px;padding:12px 18px 14px;box-shadow:0 12px 24px rgba(255,138,0,.38)}
 .go small{display:block;font-size:15px;font-weight:900;margin-top:-2px}
 .wa{display:block;text-align:center;color:#138a36;font-weight:900;margin-top:14px;text-decoration:none;font-size:15px}
 /* sticky order bar */
+.deal{text-align:center;background:#fff;border:2px dashed #ff8a00;border-radius:16px;padding:6px 8px 8px;font-weight:900;font-size:16px;margin-bottom:10px}.deal span.x{display:none;color:#138a36}
+form:has(#mb:checked):has(#mk:checked) .deal span.x{display:inline}
+form:has(#mb:checked):has(#mk:checked) .deal span.y{display:none}
+.warn{display:none;text-align:center;color:#b3261e;font-weight:900;font-size:15px;margin-bottom:8px}
+form:not(:has(.tf-rd:checked)) .warn{display:block}
+form:not(:has(.tf-rd:checked)) .btn{opacity:.4;pointer-events:none}
+.tt2{text-align:center;font-size:16px;font-weight:900;margin:10px 0 8px}
+.tt2>span{display:inline-block;background:#e7f8ec;color:#138a36;font-size:13.5px;padding:0 10px 2px;border-radius:12px;margin-right:4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.col{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:2.5px solid #eee3cf;border-radius:16px;padding:6px 8px;cursor:pointer}
+.col img{height:58px;width:auto;display:block}
+.col b{font-size:15.5px;font-weight:900}
+.col i{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:#ff8a00;color:#fff;font-style:normal;font-size:14px;font-weight:900;display:none;place-items:center}
+#mb:checked~.cols .fb,#mk:checked~.cols .fk{border-color:#ff8a00;background:#fffbea}
+#mb:checked~.cols .fb i,#mk:checked~.cols .fk i{display:grid}
+:root{--ac:#ff8a00;--acbg:#fffbea}.cols{grid-template-columns:repeat(2,1fr)!important}.col{flex-direction:column;gap:2px!important;padding:6px 4px 6px!important;text-align:center}.col img{height:34px!important;max-width:100%;object-fit:contain}.col b{font-size:14px!important;line-height:1.3}.col small{display:block;font-size:15px;font-weight:900;color:#e63946;line-height:1.1}.col i{background:var(--ac)!important}#q2:checked~.cols .c-q2{border-color:var(--ac);background:var(--acbg)}#q2:checked~.cols .c-q2 i{display:grid}#q1:checked~.cols .c-q1{border-color:var(--ac);background:var(--acbg)}#q1:checked~.cols .c-q1 i{display:grid}
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;box-shadow:0 -8px 24px rgba(0,0,0,.12);padding:8px 12px 10px;transform:translateY(110%);transition:transform .25s}
 .sticky.on{transform:none}
 .sticky a{display:flex;align-items:center;justify-content:center;gap:10px;max-width:500px;margin:0 auto;text-decoration:none;background:linear-gradient(90deg,#ff8a00,#ffb400);color:#fff;border-radius:16px;padding:9px 10px 11px;font-weight:900;font-size:20px}
@@ -115,16 +131,14 @@ body{font-family:Cairo,Tahoma,sans-serif;color:#1d1d1d;direction:rtl}
 
 <div class="hero"><img src="../img/sq/hero.jpg" alt="نظارة شمس مربعة كحلة بولاريزي">
 <span class="chip c1">✅ بولاريزي</span><span class="chip c2">😎 ستيل مربع</span>
-<span class="chip c3">🚚 التوصيل فابور</span>
+<span class="chip c3">👓 جربها قبل ما تخلصها</span>
 <div class="price"><b><span class="n">99</span> <small>درهم</small></b><span>الجوج ب <span class="n">149</span></span></div></div>
-<div class="try"><i>👓</i><b>جربها قبل ما تخلصها</b></div>
 
-<div class="tt">اختار <span>العرض</span> ديالك 👇</div>
-<input type="radio" class="tf-rd" name="الكمية" id="o2" value="جوج نظارات = 149 درهم" checked>
-<input type="radio" class="tf-rd" name="الكمية" id="od" value="نظارة وحدة = 99 درهم">
-<div class="ofs">
-<label for="o2" class="of f2"><span class="bdg">🔥 الأكثر طلباً</span><span class="ck"></span><span class="im"><img src="../img/sq/thumb.png" alt=""><img src="../img/sq/thumb.png" alt=""></span><span class="tx"><b>جوج نظارات</b><small>وحدة ليك ووحدة لخوك ولا صاحبك</small><span class="sv">وفر <span class="n">49</span> درهم</span></span><span class="pz"><b class="n">149</b><small>درهم</small></span></label>
-<label for="od" class="of fd"><span class="ck"></span><span class="im one"><img src="../img/sq/thumb.png" alt=""></span><span class="tx"><b>نظارة وحدة</b><small>كحلة، بولاريزي</small></span><span class="pz"><b class="n">99</b><small>درهم</small></span></label>
+<div class="tt2">اختار العرض 👇 <span>الجوج ب <span class="n">149</span> بلاصة <span class="n">198</span></span></div>
+<input type="radio" class="tf-rd" name="الكمية" id="q2" value="جوج نظارات = 149 درهم" checked>
+<input type="radio" class="tf-rd" name="الكمية" id="q1" value="نظارة وحدة = 99 درهم">
+<div class="cols">
+<label for="q2" class="col c-q2"><i>✓</i><img src="../img/sq/thumb.png" alt=""><b>😎😎 جوج</b><small>149 درهم</small></label><label for="q1" class="col c-q1"><i>✓</i><img src="../img/sq/thumb.png" alt=""><b>😎 وحدة</b><small>99 درهم</small></label>
 </div>
 
 <div class="card">
@@ -133,6 +147,7 @@ body{font-family:Cairo,Tahoma,sans-serif;color:#1d1d1d;direction:rtl}
 <div class="f"><i>📞</i><input class="fi" type="tel" inputmode="tel" name="الهاتف" required pattern="[0-9+ ]{9,16}" title="دخل رقم الهاتف، مثلا 0612345678" placeholder="رقم الهاتف"></div>
 <div class="f"><i>🏙️</i><input class="fi" type="text" name="المدينة" required placeholder="المدينة"></div>
 <div class="f"><i>📍</i><input class="fi" type="text" name="العنوان" required placeholder="العنوان"></div>
+<div class="warn">اختار وحدة على الأقل</div>
 <button type="submit" class="btn">اطلب دابا<small>جربها قبل ما تخلصها</small></button>
 <div class="trs"><div><i>🚚</i>التوصيل فابور</div><div><i>👓</i>جربها قبل ما تخلص</div><div><i>💵</i>الخلاص فالدار</div></div>
 </div>
@@ -141,15 +156,7 @@ body{font-family:Cairo,Tahoma,sans-serif;color:#1d1d1d;direction:rtl}
 <div class="more">👇 تفاصيل أكثر</div>
 <div class="bf">
 <div class="h"><h2>علاش <span>هاد النظارة</span>؟ 😎</h2><p>ستيل كيليق لكلشي، وثمن مزيان</p></div>
-<div class="ben">
-<div><img src="../img/sq/test2.jpg" alt="بولاريزي" loading="lazy"><b>✅ بولاريزي بصح</b><p>كتحيد الريفلي ديال الشمس من الطريق والزاج</p></div>
-<div><img src="../img/sq/film.jpg" alt="جديدة" loading="lazy"><b>📦 كتوصلك جديدة</b><p>بالبلاستيك ديالها على العدسة</p></div>
-<div><img src="../img/sq/bench.jpg" alt="مريحة" loading="lazy"><b>☀️ عينيك مرتاحين</b><p>فالخدمة، فالطوموبيل ولا فالبحر</p></div>
-<div><img src="../img/sq/thumb2.jpg" alt="ستيل" loading="lazy"><b>🔥 ستيل مربع</b><p>كتبان غالية، وهي غير ب <span class="n">99</span> درهم</p></div>
-</div>
-
-<div class="h"><h2>شوف <span>التيست</span> 👀</h2><p>من وراها التصويرة كتبان، بلا بيها ما كيبان والو</p></div>
-<div class="proof"><img src="../img/sq/test.jpg" alt="تيست بولاريزي" loading="lazy"><b>عدسة بولاريزي حقيقية ✅</b></div>
+<div class="ben"><div><img src="../img/sq/test2.jpg" alt="" loading="lazy"><b>✅ بولاريزي بصح</b><p>كتحيد الريفلي ديال الشمس من الطريق والزاج</p></div><div><img src="../img/sq/film.jpg" alt="" loading="lazy"><b>📦 كتوصلك جديدة</b><p>بالبلاستيك ديالها على العدسة</p></div><div><img src="../img/sq/bench.jpg" alt="" loading="lazy"><b>☀️ عينيك مرتاحين</b><p>فالخدمة، فالطوموبيل ولا فالبحر</p></div><div><img src="../img/sq/thumb2.jpg" alt="" loading="lazy"><b>🔥 ستيل مربع</b><p>كتبان غالية، وهي غير ب <span class="n">99</span> درهم</p></div></div>
 
 <div class="h"><h2>خود <span>الجوج</span> ووفر</h2></div>
 <div class="lad">
@@ -170,7 +177,7 @@ body{font-family:Cairo,Tahoma,sans-serif;color:#1d1d1d;direction:rtl}
 <details><summary>واش نقدر نجربها قبل ما نخلص؟</summary><p>إيه، كتجربها قدام الموزع. إلا عجباتك خلص، إلا ما عجباتكش رجعها.</p></details>
 <details><summary>شحال التوصيل؟</summary><p>التوصيل فابور لجميع المدن.</p></details>
 <details><summary>كيفاش نخلص؟</summary><p>كتخلص عند الاستلام، فالدار.</p></details>
-<details><summary>واش بولاريزي بصح؟</summary><p>إيه، شوف التيست فوق: من وراها التصويرة كتبان.</p></details>
+<details><summary>واش بولاريزي بصح؟</summary><p>إيه، شوف التيست: من وراها التصويرة كتبان.</p></details>
 </div>
 
 <a class="go" href="#order">اطلب دابا<small>جربها قبل ما تخلصها</small></a>

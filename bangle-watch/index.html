@@ -9,130 +9,184 @@
 <script src="../t.js"></script>
 <style>
 html{scroll-behavior:smooth}
-html,body{margin:0;padding:0;background:#2a0f18;overflow-x:hidden}
+html,body{margin:0;padding:0;background:#fff6f1;overflow-x:hidden}
 *{box-sizing:border-box}
-.tf-pk{box-sizing:border-box;direction:rtl;text-align:right;font-family:Cairo,Tahoma,sans-serif;color:#fff;padding:14px 12px 28px;background:linear-gradient(180deg,#3a1622,#2a0f18)}
-.tf-pk *{box-sizing:border-box;margin:0}
-.tf-pk form{max-width:500px;margin:0 auto}
-.tf-pic{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.6)}
-.tf-pic img{width:100%;display:block;aspect-ratio:4/5;object-fit:cover}
-.tf-pr{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);text-align:center;background:rgba(58,22,34,.85);backdrop-filter:blur(4px);border:2px solid #e7b98f;border-radius:18px;padding:3px 18px 6px;line-height:1.3;white-space:nowrap}
-.tf-pr b{font-size:26px;font-weight:900;color:#fff}
-.tf-pr small{display:block;font-size:20px;font-weight:900;color:#e7b98f}
-.tf-tt{text-align:center;font-size:18px;font-weight:900;margin:18px 0 10px}
-.tf-tt span{color:#e7b98f}
-.tf-rd{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.tf-of{position:relative;display:flex;align-items:center;gap:10px;background:#47202c;border:2px solid #5e3040;border-radius:18px;padding:9px 10px;margin-bottom:10px;cursor:pointer;transition:.15s}
-.tf-of .ck{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #666;display:grid;place-items:center}
-.tf-of .ck:after{content:"";width:12px;height:12px;border-radius:50%;background:#2a0f18;display:none}
-.tf-of .im{flex:0 0 92px;display:flex;flex-direction:column;gap:3px}
-.tf-of .im img{width:92px;height:34px;object-fit:cover;border-radius:8px;display:block}
-.tf-of .im.one img{height:56px}
-.tf-of .tx{flex:1;min-width:0;line-height:1.35}
-.tf-of .tx b{display:block;font-size:16px;font-weight:900}
-.tf-of .tx small{display:block;font-size:12.5px;color:#aaa;font-weight:700}
-.tf-of .pz{text-align:center;line-height:1.1}
-.tf-of .pz b{display:block;font-size:24px;font-weight:900;color:#e7b98f}
-.tf-of .pz small{font-size:12px;color:#aaa;font-weight:700}
-.tf-of .bdg{position:absolute;top:-11px;right:14px;background:#e7b98f;color:#3a1622;font-size:12px;font-weight:900;padding:0 10px 2px;border-radius:20px}
-.tf-of .sv{display:inline-block;margin-top:2px;background:#123d22;color:#5be38a;font-size:12px;font-weight:800;padding:0 8px 1px;border-radius:10px}
-#o2:checked~.tf-ofs .f2,#od:checked~.tf-ofs .fd,#on:checked~.tf-ofs .fn{border-color:#e7b98f;background:#5c2a37}
-#o2:checked~.tf-ofs .f2 .ck,#od:checked~.tf-ofs .fd .ck,#on:checked~.tf-ofs .fn .ck{background:#e7b98f;border-color:#e7b98f}
-#o2:checked~.tf-ofs .f2 .ck:after,#od:checked~.tf-ofs .fd .ck:after,#on:checked~.tf-ofs .fn .ck:after{display:block}
-.tf-card{background:#fff;border-radius:22px;padding:16px 14px 14px;margin-top:6px;color:#222}
-.tf-card h3{text-align:center;font-size:17px;font-weight:900;margin-bottom:12px;color:#3a1622}
-.tf-f{position:relative;margin-bottom:10px}
-.tf-f i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:19px;pointer-events:none}
-.tf-fi{display:block;width:100%;height:54px;border:2px solid #ececec;border-radius:16px;padding:0 46px 2px 14px;font-family:inherit;font-size:17px;font-weight:700;background:#f7f7f7;color:#3a1622;outline:none;transition:.15s}
-.tf-fi::placeholder{color:#999;font-weight:600}
-.tf-fi:focus{border-color:#e7b98f;background:#fff;box-shadow:0 0 0 4px rgba(231,185,143,.25)}
-.tf-btn{display:block;width:100%;border:0;border-radius:18px;padding:12px 10px 14px;margin-top:4px;background:linear-gradient(90deg,#e7b98f,#c98f6a);color:#3a1622;font-family:inherit;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 10px 22px rgba(201,143,106,.4);animation:tfp 1.8s infinite}
-.tf-btn small{display:block;font-size:16px;font-weight:900;margin-top:-3px}
-@keyframes tfp{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
-.tf-tr{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;font-weight:800;color:#444}
-.more{text-align:center;font-family:Cairo,Tahoma,sans-serif;color:#e7b98f;font-weight:800;font-size:15px;padding:4px 0 0;background:#2a0f18}
-.tf-bf{direction:rtl;font-family:Cairo,Tahoma,sans-serif;color:#eee;font-size:16.5px;line-height:1.8;padding:24px 14px 40px;background:#2a0f18}
-.tf-in{max-width:540px;margin:0 auto}
-.tf-h{text-align:center;margin:30px 0 16px}
-.tf-h h2{margin:0;font-size:27px;line-height:1.35;color:#fff}
-.tf-h h2 span{color:#e7b98f}
-.tf-h p{margin:4px 0 0;color:#aaa;font-size:15px}
-.tf-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tf-chips div{background:#47202c;border:1px solid #5e3040;border-radius:14px;text-align:center;padding:9px 4px;font-size:13.5px;font-weight:800;line-height:1.5}
-.tf-chips i{display:block;font-style:normal;font-size:20px}
-.tf-ft{display:grid;grid-template-columns:44% 1fr;align-items:center;background:#47202c;border:1px solid #5e3040;border-radius:20px;overflow:hidden;margin-bottom:12px}
-.tf-ft img{width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;display:block}
-.tf-ft div{padding:12px 14px}
-.tf-ft h3{margin:0 0 2px;font-size:19px;color:#e7b98f}
-.tf-ft p{margin:0;font-size:14.5px;color:#bbb;line-height:1.7}
-.tf-ft.r{grid-template-columns:1fr 44%}
-.tf-ft.r img{order:2}
-.tf-lad{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.tf-lad div{position:relative;background:#47202c;border:2px solid #5e3040;border-radius:18px;text-align:center;padding:14px 4px 12px;line-height:1.35}
-.tf-lad b{display:block;font-size:15px}
-.tf-lad strong{display:block;font-size:34px;font-weight:900;color:#e7b98f}
-.tf-lad span{font-size:13px;color:#aaa}
-.tf-lad em{display:block;font-style:normal;font-size:13px;font-weight:800;color:#5be38a;margin-top:3px}
-.tf-lad .best{border-color:#e7b98f}
-.tf-lad .best:before{content:"الأكثر طلباً";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#e7b98f;color:#3a1622;font-size:12px;font-weight:900;padding:0 12px 2px;border-radius:20px;white-space:nowrap}
-.tf-steps{background:#47202c;border:1px solid #5e3040;border-radius:20px;padding:14px 16px}
-.tf-steps div{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-weight:700;font-size:15.5px}
-.tf-steps b{flex:0 0 30px;height:30px;border-radius:50%;background:#e7b98f;color:#3a1622;display:grid;place-items:center;font-size:15px}
-.tf-go{display:block;margin:26px auto 0;max-width:420px;text-align:center;text-decoration:none;background:linear-gradient(90deg,#e7b98f,#c98f6a);color:#3a1622;font-weight:900;font-size:22px;border-radius:60px;padding:12px 18px 15px}
-.tf-go small{display:block;font-size:16px;font-weight:900;margin-top:-2px}
-.tf-wa{display:block;text-align:center;color:#25d366;font-weight:800;margin-top:16px;text-decoration:none;font-size:15px}
+body{font-family:Cairo,Tahoma,sans-serif;color:#1d1d1d;direction:rtl}
 .n{direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:500px;margin:0 auto;padding:0 12px}
+/* HERO */
+.tf-pk{box-sizing:border-box;padding:12px 0 22px}
+.tf-pk *{box-sizing:border-box;margin:0}
+.hero{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 78% 18%,#fff6c9 0,#ffe27a 18%,#ffc93c 42%,#ff9f43 100%);aspect-ratio:1/1;box-shadow:0 16px 36px rgba(217,108,90,.22)}
+.hero:before{display:none;content:"";position:absolute;top:-60px;right:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#fffbe6 0,rgba(255,251,230,0) 70%)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%}
+.chip{position:absolute;background:#fff;color:#1d1d1d;font-weight:900;font-size:14.5px;padding:4px 12px 6px;border-radius:30px;box-shadow:0 6px 14px rgba(0,0,0,.12);white-space:nowrap}
+.c1{top:14px;right:14px}.c2{top:54px;right:14px}.c3{bottom:14px;left:50%;transform:translateX(-50%);background:#1d1d1d;color:#f6c3a8}
+.price{position:absolute;top:14px;left:14px;background:#fff;border-radius:20px;padding:6px 14px 8px;text-align:center;line-height:1.1;box-shadow:0 8px 18px rgba(0,0,0,.15)}
+.price b{display:block;font-size:40px;font-weight:900;color:#e63946}
+.price b small{font-size:17px;color:#1d1d1d}
+.price>span{font-size:14px;font-weight:800}
+.try{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:2px dashed #f0a07a;border-radius:18px;padding:8px 10px 10px;text-align:center}
+.try b{font-size:22px;font-weight:900}
+.try i{font-style:normal;font-size:24px}
+.tt{text-align:center;font-size:19px;font-weight:900;margin:18px 0 10px}
+.tt span{color:#d96c5a}
+.tf-rd{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.of{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border:2.5px solid #f0ddd3;border-radius:20px;padding:12px 12px;margin-bottom:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.04);transition:.15s}
+.of .ck{flex:0 0 26px;height:26px;border-radius:8px;border:2.5px solid #d8bfb3;display:grid;place-items:center;background:#fff}
+.of .ck:after{content:"✓";font-size:16px;font-weight:900;color:#fff;display:none}
+.of .im{flex:0 0 52px;height:78px;position:relative}.of .im.w img{position:static;width:auto;height:78px;display:block;margin:0 auto}
+.of .im img{position:absolute;width:74px}
+.of .im img:first-child{top:0;right:0}.of .im img+img{bottom:0;left:0}
+.of .im.one img{width:84px;top:12px}
+.of .tx{flex:1;min-width:0;line-height:1.35}
+.of .tx b{display:block;font-size:17px;font-weight:900}
+.of .tx small{display:block;font-size:13px;color:#777;font-weight:700}
+.of .pz{text-align:center;line-height:1.05}
+.of .pz b{display:block;font-size:28px;font-weight:900;color:#e63946}
+.of .pz small{font-size:12.5px;color:#777;font-weight:800}
+.of .pz s{display:block;font-size:12.5px;color:#999;font-weight:700;text-decoration:none}
+.bdg{position:absolute;top:-12px;right:16px;background:#e63946;color:#fff;font-size:12.5px;font-weight:900;padding:1px 12px 3px;border-radius:20px}
+.sv{display:inline-block;margin-top:3px;background:#e7f8ec;color:#138a36;font-size:12.5px;font-weight:900;padding:0 9px 2px;border-radius:10px}
+#mb:checked~.ofs .fb,#mk:checked~.ofs .fk{border-color:#f0a07a;background:#fff1ea;box-shadow:0 8px 20px rgba(240,160,122,.25)}
+#mb:checked~.ofs .fb .ck,#mk:checked~.ofs .fk .ck{background:#f0a07a;border-color:#f0a07a}
+#mb:checked~.ofs .fb .ck:after,#mk:checked~.ofs .fk .ck:after{display:block}
+.card{background:#fff;border-radius:24px;padding:18px 14px 14px;margin-top:4px;box-shadow:0 10px 30px rgba(0,0,0,.07);border:1px solid #f3e1d8}
+.card h3{text-align:center;font-size:18px;font-weight:900;margin-bottom:12px}
+.f{position:relative;margin-bottom:10px}
+.f i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:19px;pointer-events:none}
+.fi{display:block;width:100%;height:56px;border:2px solid #eee;border-radius:16px;padding:0 46px 2px 14px;font-family:inherit;font-size:17px;font-weight:700;background:#fafafa;color:#111;outline:none;transition:.15s}
+.fi::placeholder{color:#9a9a9a;font-weight:600}
+.fi:focus{border-color:#f0a07a;background:#fff;box-shadow:0 0 0 4px rgba(240,160,122,.22)}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:12px 10px 14px;margin-top:4px;background:linear-gradient(90deg,#d96c5a,#f0a07a);color:#fff;font-family:inherit;font-size:25px;font-weight:900;cursor:pointer;box-shadow:0 12px 24px rgba(217,108,90,.35);text-shadow:0 1px 2px rgba(0,0,0,.15);animation:pl 1.8s infinite}
+.btn small{display:block;font-size:16px;font-weight:900;margin-top:-3px}
+@keyframes pl{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.trs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;text-align:center}
+.trs div{font-size:12.5px;font-weight:800;color:#444;line-height:1.4}
+.trs i{display:block;font-style:normal;font-size:22px}
+/* DETAILS */
+.more{text-align:center;color:#d96c5a;font-weight:900;font-size:16px;padding:6px 0 0}
+.bf{padding:10px 0 110px}
+.h{text-align:center;margin:30px 0 14px}
+.h h2{margin:0;font-size:27px;line-height:1.35;font-weight:900}
+.h h2 span{color:#d96c5a}
+.h p{margin:4px 0 0;color:#777;font-size:15px;font-weight:700}
+.ben{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ben div{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.06);border:1px solid #f3e1d8}
+.ben img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.ben b{display:block;font-size:16px;font-weight:900;padding:8px 10px 0}
+.ben p{margin:0;font-size:13px;color:#666;font-weight:700;padding:0 10px 10px;line-height:1.6}
+.proof{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.1)}
+.proof img{width:100%;display:block}
+.proof b{position:absolute;bottom:12px;right:12px;left:12px;background:rgba(255,255,255,.95);border-radius:16px;padding:6px 12px 8px;font-size:15.5px;font-weight:900;text-align:center}
+.lad{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lad div{position:relative;background:#fff;border:2.5px solid #f0ddd3;border-radius:20px;text-align:center;padding:16px 4px 12px;line-height:1.3}
+.lad b{display:block;font-size:15.5px;font-weight:900}
+.lad strong{display:block;font-size:40px;font-weight:900;color:#e63946}
+.lad span{font-size:13px;color:#777;font-weight:800}
+.lad em{display:block;font-style:normal;font-size:13px;font-weight:900;color:#138a36;margin-top:3px}
+.lad .best{border-color:#f0a07a;background:#fff1ea}
+.lad .best:before{content:"الأكثر طلباً";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#e63946;color:#fff;font-size:12px;font-weight:900;padding:0 12px 2px;border-radius:20px;white-space:nowrap}
+.steps{background:#fff;border-radius:20px;padding:14px 16px;border:1px solid #f3e1d8}
+.steps div{display:flex;gap:10px;align-items:center;margin:8px 0;font-weight:800;font-size:15.5px}
+.steps b{flex:0 0 32px;height:32px;border-radius:50%;background:#f0a07a;color:#fff;display:grid;place-items:center;font-size:16px}
+.faq details{background:#fff;border-radius:16px;margin-bottom:8px;border:1px solid #f3e1d8;padding:10px 14px}
+.faq summary{font-weight:900;font-size:15.5px;cursor:pointer;list-style:none}
+.faq summary:after{content:"+";float:left;color:#d96c5a;font-size:20px;line-height:1}
+.faq details[open] summary:after{content:"−"}
+.faq p{margin:6px 0 0;color:#555;font-weight:700;font-size:14.5px}
+.go{display:block;margin:24px auto 0;text-align:center;text-decoration:none;background:linear-gradient(90deg,#d96c5a,#f0a07a);color:#fff;font-weight:900;font-size:23px;border-radius:18px;padding:12px 18px 14px;box-shadow:0 12px 24px rgba(217,108,90,.35)}
+.go small{display:block;font-size:15px;font-weight:900;margin-top:-2px}
+.wa{display:block;text-align:center;color:#138a36;font-weight:900;margin-top:14px;text-decoration:none;font-size:15px}
+/* sticky order bar */
+.deal{text-align:center;background:#fff;border:2px dashed #d96c5a;border-radius:16px;padding:6px 8px 8px;font-weight:900;font-size:16px;margin-bottom:10px}.deal span.x{display:none;color:#138a36}
+form:has(#mb:checked):has(#mk:checked) .deal span.x{display:inline}
+form:has(#mb:checked):has(#mk:checked) .deal span.y{display:none}
+.warn{display:none;text-align:center;color:#b3261e;font-weight:900;font-size:15px;margin-bottom:8px}
+form:not(:has(.tf-rd:checked)) .warn{display:block}
+form:not(:has(.tf-rd:checked)) .btn{opacity:.4;pointer-events:none}
+.tt2{text-align:center;font-size:16px;font-weight:900;margin:10px 0 8px}
+.tt2>span{display:inline-block;background:#e7f8ec;color:#138a36;font-size:13.5px;padding:0 10px 2px;border-radius:12px;margin-right:4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.col{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:2.5px solid #f0ddd3;border-radius:16px;padding:6px 8px;cursor:pointer}
+.col img{height:58px;width:auto;display:block}
+.col b{font-size:15.5px;font-weight:900}
+.col i{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:#d96c5a;color:#fff;font-style:normal;font-size:14px;font-weight:900;display:none;place-items:center}
+#mb:checked~.cols .fb,#mk:checked~.cols .fk{border-color:#d96c5a;background:#fff1ea}
+#mb:checked~.cols .fb i,#mk:checked~.cols .fk i{display:grid}
+:root{--ac:#d96c5a;--acbg:#fff1ea}.cols{grid-template-columns:repeat(2,1fr)!important}.col{flex-direction:column;gap:2px!important;padding:6px 4px 6px!important;text-align:center}.col img{height:44px!important;max-width:100%;object-fit:contain}.col b{font-size:14px!important;line-height:1.3}.col small{display:block;font-size:15px;font-weight:900;color:#e63946;line-height:1.1}.col i{background:var(--ac)!important}#q2:checked~.cols .c-q2{border-color:var(--ac);background:var(--acbg)}#q2:checked~.cols .c-q2 i{display:grid}#q1:checked~.cols .c-q1{border-color:var(--ac);background:var(--acbg)}#q1:checked~.cols .c-q1 i{display:grid}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;box-shadow:0 -8px 24px rgba(0,0,0,.12);padding:8px 12px 10px;transform:translateY(110%);transition:transform .25s}
+.sticky.on{transform:none}
+.sticky a{display:flex;align-items:center;justify-content:center;gap:10px;max-width:500px;margin:0 auto;text-decoration:none;background:linear-gradient(90deg,#d96c5a,#f0a07a);color:#fff;border-radius:16px;padding:9px 10px 11px;font-weight:900;font-size:20px}
+.sticky a span{background:#fff;color:#e63946;border-radius:12px;padding:0 10px 2px;font-size:17px}
 </style>
 </head><body data-page="product">
 
-<div class="tf-pk" id="order"><form action="https://script.google.com/macros/s/AKfycbyZqEClmS7FjhlY4qy6xOH4J3c1-ZdD7uYYAQ2Y-Swn9dBIeH88DzP36v_nhFP2EzfGtg/exec" method="POST" accept-charset="UTF-8">
+<div class="wrap"><div class="tf-pk" id="order"><form action="https://script.google.com/macros/s/AKfycbyZqEClmS7FjhlY4qy6xOH4J3c1-ZdD7uYYAQ2Y-Swn9dBIeH88DzP36v_nhFP2EzfGtg/exec" method="POST" accept-charset="UTF-8">
 <input type="hidden" name="المنتج" value="ساعة الجوهرة الذهبية (ساعة + دبليج)">
 <input type="hidden" name="produit" value="Montre bracelet jonc dorée à perle (SUNLIFEX)">
 <input type="hidden" name="slug" value="bangle-watch">
 <input type="hidden" name="الأثمنة" value="1 = 199 درهم / 2 = 299 درهم">
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-<div class="tf-pic"><img src="../img/bw/main.jpg" alt="ساعة الجوهرة الذهبية"><div class="tf-pr"><b>جربيها قبل ما تخلصيها 🤍</b><small>وحدة ب <span class="n">199</span> • الجوج ب <span class="n">299</span> درهم</small></div></div>
-<div class="tf-tt">اختاري <span>العرض</span> ديالك 👇</div>
-<input type="radio" class="tf-rd" name="الكمية" id="o2" value="جوج ساعات (وحدة ليك ووحدة لي عزيزة عليك) = 299 درهم" checked>
-<input type="radio" class="tf-rd" name="الكمية" id="od" value="ساعة وحدة = 199 درهم">
-<div class="tf-ofs">
-<label for="o2" class="tf-of f2"><span class="bdg">⭐ الأكثر طلباً</span><span class="ck"></span><span class="im"><img src="../img/bw/thumb.jpg" alt=""><img src="../img/bw/wrist2.jpg" alt=""></span><span class="tx"><b>جوج ساعات 💝</b><small>وحدة ليك ووحدة لي عزيزة عليك</small><span class="sv">وفري <span class="n">99</span> درهم</span></span><span class="pz"><b class="n">299</b><small>درهم</small></span></label>
-<label for="od" class="tf-of fd"><span class="ck"></span><span class="im one"><img src="../img/bw/thumb.jpg" alt=""></span><span class="tx"><b>ساعة وحدة</b><small>ساعة + دبليج فقطعة وحدة</small></span><span class="pz"><b class="n">199</b><small>درهم</small></span></label>
+
+<div class="hero"><img src="../img/bw/main.jpg" alt="ساعة الجوهرة الذهبية (ساعة + دبليج)">
+<span class="chip c1">✨ ساعة + دبليج</span><span class="chip c2">💧 ضد الما</span>
+<span class="chip c3">🤍 جربيها قبل ما تخلصيها</span>
+<div class="price"><b><span class="n">199</span> <small>درهم</small></b><span>الجوج ب <span class="n">299</span></span></div></div>
+
+<div class="tt2">اختاري العرض 👇 <span>الجوج ب <span class="n">299</span> بلاصة <span class="n">398</span></span></div>
+<input type="radio" class="tf-rd" name="الكمية" id="q2" value="جوج ساعات (وحدة ليك ووحدة لي عزيزة عليك) = 299 درهم" checked>
+<input type="radio" class="tf-rd" name="الكمية" id="q1" value="ساعة وحدة = 199 درهم">
+<div class="cols">
+<label for="q2" class="col c-q2"><i>✓</i><img src="../img/bw/thumb.jpg" alt=""><b>💝 جوج</b><small>299 درهم</small></label><label for="q1" class="col c-q1"><i>✓</i><img src="../img/bw/thumb.jpg" alt=""><b>ساعة وحدة</b><small>199 درهم</small></label>
 </div>
-<div class="tf-card">
+
+<div class="card">
 <h3>عمري المعلومات ديالك باش توصلك 📦</h3>
-<div class="tf-f"><i>👤</i><input class="tf-fi" type="text" name="الاسم" required placeholder="السمية"></div>
-<div class="tf-f"><i>📞</i><input class="tf-fi" type="tel" inputmode="tel" name="الهاتف" required pattern="[0-9+ ]{9,16}" title="دخلي رقم الهاتف، مثلا 0612345678" placeholder="رقم الهاتف"></div>
-<div class="tf-f"><i>🏙️</i><input class="tf-fi" type="text" name="المدينة" required placeholder="المدينة"></div>
-<div class="tf-f"><i>📍</i><input class="tf-fi" type="text" name="العنوان" required placeholder="العنوان"></div>
-<button type="submit" class="tf-btn">اطلبي دابا<small>جربيها قبل ما تخلصيها</small></button>
-<div class="tf-tr"><span>🚚 التوصيل فابور</span><span>👓 جربيها قبل ما تخلصي</span><span>💵 الخلاص فالدار</span></div>
-</div></form></div>
+<div class="f"><i>👤</i><input class="fi" type="text" name="الاسم" required placeholder="السمية"></div>
+<div class="f"><i>📞</i><input class="fi" type="tel" inputmode="tel" name="الهاتف" required pattern="[0-9+ ]{9,16}" title="دخلي رقم الهاتف، مثلا 0612345678" placeholder="رقم الهاتف"></div>
+<div class="f"><i>🏙️</i><input class="fi" type="text" name="المدينة" required placeholder="المدينة"></div>
+<div class="f"><i>📍</i><input class="fi" type="text" name="العنوان" required placeholder="العنوان"></div>
+<div class="warn">اختاري وحدة على الأقل</div>
+<button type="submit" class="btn">اطلبي دابا<small>جربيها قبل ما تخلصيها</small></button>
+<div class="trs"><div><i>🚚</i>التوصيل فابور</div><div><i>🤍</i>جربيها قبل ما تخلصي</div><div><i>💵</i>الخلاص فالدار</div></div>
+</div>
+</form></div>
 
 <div class="more">👇 تفاصيل أكثر</div>
-<div class="tf-bf"><div class="tf-in">
-<div class="tf-chips"><div><i>🚚</i>التوصيل فابور لجميع المدن</div><div><i>👓</i>جربيها قبل ما تخلصيها</div><div><i>💵</i>الخلاص عند الاستلام</div></div>
+<div class="bf">
+<div class="h"><h2>ساعة + <span>دبليج</span> فقطعة وحدة</h2><p>ساعة ذهبية بالجوهرة البيضا، ستيل ڤينتاج راقي</p></div>
+<div class="ben"><div><img src="../img/bw/sunlifex.jpg" alt="" loading="lazy"><b>✨ جودة عالية</b><p>ستانلس ستيل، ما كتصديش وما كيمشيش ليها اللون</p></div><div><img src="../img/bw/white.jpg" alt="" loading="lazy"><b>💧 ضد الما</b><p>ما تخافيش عليها من الما فحياتك اليومية</p></div><div><img src="../img/bw/open.jpg" alt="" loading="lazy"><b>🤍 مفتوحة وخفيفة</b><p>كتدخل فاليد بالساهل، رقيقة ومريحة</p></div><div><img src="../img/bw/box.jpg" alt="" loading="lazy"><b>🎁 كادو كيفرح</b><p>وحدة ليك ووحدة لي عزيزة عليك</p></div></div>
 
-<div class="tf-h"><h2>ساعة + <span>دبليج</span> فقطعة وحدة</h2><p>ساعة ذهبية بالجوهرة البيضا، ستيل ڤينتاج راقي</p></div>
-<div class="tf-ft"><img src="../img/bw/sunlifex.jpg" alt="SUNLIFEX" loading="lazy"><div><h3>✨ جودة عالية</h3><p>ستانلس ستيل <span class="n">(Acier inoxydable)</span>، ما كتصديش وما كيمشيش ليها اللون.</p></div></div>
-<div class="tf-ft r"><img src="../img/bw/white.jpg" alt="ضد الما" loading="lazy"><div><h3>💧 ضد الما</h3><p><span class="n">Water resistant</span>، ما تخافيش عليها من الما فحياتك اليومية.</p></div></div>
-<div class="tf-ft"><img src="../img/bw/open.jpg" alt="مفتوحة" loading="lazy"><div><h3>🤍 مفتوحة وخفيفة</h3><p>كتدخل فاليد بالساهل، رقيقة ومريحة طول النهار.</p></div></div>
-<div class="tf-ft r"><img src="../img/bw/box.jpg" alt="كادو" loading="lazy"><div><h3>🎁 كادو كيفرح</h3><p>لماماك، لختك ولا لصاحبتك… وحدة ليك ووحدة لي عزيزة عليك.</p></div></div>
-
-<div class="tf-h"><h2>خوذي <span>الجوج</span> ووفري</h2></div>
-<div class="tf-lad">
+<div class="h"><h2>خودي <span>الجوج</span> ووفري</h2></div>
+<div class="lad">
 <div><b>ساعة وحدة</b><strong class="n">199</strong><span>درهم</span></div>
 <div class="best"><b>جوج ساعات</b><strong class="n">299</strong><span>درهم</span><em>وفري <span class="n">99</span> درهم</em></div>
 </div>
 
-<div class="tf-h"><h2>كيفاش <span>كتطلبي</span>؟</h2></div>
-<div class="tf-steps">
+<div class="h"><h2>كيفاش <span>كتطلبي</span>؟</h2></div>
+<div class="steps">
 <div><b>1</b>عمري الفورمولير بسميتك ونمرتك</div>
 <div><b>2</b>كنعيطو ليك باش نأكدو الطلب</div>
 <div><b>3</b>كتوصلك لباب الدار فابور</div>
 <div><b>4</b>جربيها قدام الموزع، وعاد خلصي</div>
 </div>
-<a class="tf-go" href="#order">اطلبي دابا<small>جربيها قبل ما تخلصيها</small></a>
-<a class="tf-wa" href="https://wa.me/212697954815">💬 واتساب: <span class="n">06 97 95 48 15</span></a>
+
+<div class="h"><h2>أسئلة <span>كتطرح</span></h2></div>
+<div class="faq">
+<details><summary>واش نقدر نجربها قبل ما نخلص؟</summary><p>إيه، كتجربيها قدام الموزع. إلا عجباتك خلصي، إلا ما عجباتكش رديها.</p></details>
+<details><summary>شحال التوصيل؟</summary><p>التوصيل فابور لجميع المدن.</p></details>
+<details><summary>كيفاش نخلص؟</summary><p>كتخلصي عند الاستلام، فالدار.</p></details>
+<details><summary>واش كتصدي ولا كيمشي ليها اللون؟</summary><p>لا، ستانلس ستيل: ما كتصديش وما كيمشيش ليها اللون، وضد الما.</p></details>
+</div>
+
+<a class="go" href="#order">اطلبي دابا<small>جربيها قبل ما تخلصيها</small></a>
+<a class="wa" href="https://wa.me/212697954815">💬 واتساب: <span class="n">06 97 95 48 15</span></a>
 </div></div>
+
+<div class="sticky" id="stk"><a href="#order">اطلبي دابا <span><span class="n">199</span> درهم</span></a></div>
+<script>
+(function(){var f=document.querySelector('#order .card'),s=document.getElementById('stk');if(!f||!s||!('IntersectionObserver' in window))return;
+var seen=false;new IntersectionObserver(function(e){var r=e[0];if(r.isIntersecting){seen=true;s.classList.remove('on')}else if(seen||r.boundingClientRect.top<0){s.classList.toggle('on',r.boundingClientRect.top<0)}}).observe(f)})();
+</script>
 </body></html>
