@@ -21,7 +21,7 @@ function orderInfo(f) {
   var q = f.querySelector('input[type=radio][name="الكمية"]:checked');
   if (q) {
     var nums = q.value.match(/\d+/g) || ['149'];
-    return { n: /جوج|زوج|ساعتان|2/.test(q.value) ? 2 : 1, v: +nums[nums.length - 1] };
+    return { n: /جوج|زوج|ساعتان/.test(q.value) ? 2 : 1, v: +nums[nums.length - 1] };
   }
   var n = f.querySelectorAll('input[type=checkbox][name^="موديل"]:checked').length || 1;
   var pr = f.querySelector('input[name="الأثمنة"]');
