@@ -13,7 +13,7 @@ function px(ev, data) { if (window.fbq) fbq('track', ev, data || {}); }
 
 document.addEventListener('DOMContentLoaded', function () {
   var page = document.body.getAttribute('data-page');
-  if (page === 'product') px('ViewContent', { currency: 'MAD', value: 149 });
+  if (page === 'product') px('ViewContent', { currency: 'MAD', value: +(document.body.getAttribute('data-value') || 149) });
 });
 
 // Price from the hidden "الأثمنة" field and the number of colors picked
