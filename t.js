@@ -18,6 +18,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Price from the hidden "الأثمنة" field and the number of colors picked
 function orderInfo(f) {
+  var r = orderBase(f);
+  f.querySelectorAll('input[data-add]:checked').forEach(function (x) { r.n += 1; r.v += +x.getAttribute('data-add') || 0; });
+  return r;
+}
+function orderBase(f) {
   var q = f.querySelector('input[type=radio][name="الكمية"]:checked');
   if (q) {
     var nums = q.value.match(/\d+/g) || ['149'];
