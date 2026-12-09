@@ -37,6 +37,7 @@ function fr(txt) {
   if (/جوج قطع/.test(t)) return '2 pièces';
   if (/نظارة وحدة/.test(t)) return '1 paire';
   if (/جوج نظارات/.test(t)) return '2 paires';
+  if (/تلاتة نظارات/.test(t)) return '3 paires';
   COLORS.forEach(c => { t = t.split(c[0]).join(c[1]); });
   return t.replace(/\s+/g, ' ').trim();
 }
