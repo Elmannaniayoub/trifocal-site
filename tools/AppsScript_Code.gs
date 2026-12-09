@@ -4,6 +4,7 @@ const THANK_YOU = 'https://trifocalstore.shop/orders-complated/';
 // The access token is NOT written here: Project Settings → Script Properties → CAPI_TOKEN
 const CAPI_PIXELS = { 'trifocal.shop': '1630948614995098', 'www.trifocal.shop': '1630948614995098' };
 const IMG = 'https://raw.githubusercontent.com/Elmannaniayoub/trifocal-site/main/img/p/';
+const IMG_NEW = 'https://raw.githubusercontent.com/Elmannaniayoub/trifocal-shop/main/img/p/';   // pictures of trifocal.shop products
 const SHEET = 'Commandes';
 const HEAD = ['Date', 'Statut', 'Photo', 'Produit', 'Nom', 'Téléphone', 'Ville', 'Adresse', 'Couleurs / Quantité', 'Qté', 'Prix (DH)'];
 
@@ -23,7 +24,7 @@ const PRODUCTS = [
 
 const COLORS = [
   ['مرقّط', 'Léopard'], ['مرقط', 'Léopard'], ['ليوبار', 'Léopard'], ['صدفي', 'Écaille'], ['عنابي', 'Bordeaux'],
-  ['أسود', 'Noir'], ['أبيض', 'Blanc'], ['بيج', 'Beige'], ['وردي', 'Rose'], ['أحمر', 'Rouge'], ['أزرق', 'Bleu'],
+  ['أسود', 'Noir'], ['ذهبي', 'Doré'], ['أبيض', 'Blanc'], ['بيج', 'Beige'], ['وردي', 'Rose'], ['أحمر', 'Rouge'], ['أزرق', 'Bleu'],
   ['أخضر', 'Vert'], ['كراميل', 'Caramel'], ['رمادي', 'Gris'], ['بني', 'Marron'], ['أصفر', 'Jaune'],
   ['شفاف', 'Transparent'], ['بنفسجي', 'Violet'], ['عسلي', 'Miel'], ['مرآة', 'Miroir'], [' و', ' et ']
 ];
@@ -63,10 +64,11 @@ function doPost(e) {
     const prod = p['produit'] ? [ar, p['produit'], p['slug'] || ''] : (PRODUCTS.find(x => ar.indexOf(x[0]) >= 0) || [ar, ar, '']);
     const colors = Object.keys(p).filter(k => k.indexOf('موديل') === 0).map(k => fr(k.replace('موديل', '')));
     if (p['الكمية']) colors.push(fr(p['الكمية']));
+    if (p['زوج من نفس الموديل']) colors.push('x2 même modèle');
     const n = Number(p['العدد']) || colors.length || 1;
     const price = Number(p['الثمن']) || ({1: 149, 2: 200, 3: 250})[n] || '';
     const phone = "'" + String(p['الهاتف'] || '').replace(/\s+/g, '');
-    const photo = prod[2] ? '=IMAGE("' + IMG + prod[2] + '.jpg")' : '';
+    const photo = prod[2] ? '=IMAGE("' + (/trifocal\.shop$/.test(p._site || '') ? IMG_NEW : IMG) + prod[2] + '.jpg")' : '';
     sh.appendRow([
       Utilities.formatDate(new Date(), 'Africa/Casablanca', 'yyyy-MM-dd HH:mm'), 'Nouveau', photo, prod[1],
       p['الاسم'] || '', phone, p['المدينة'] || '', p['العنوان'] || '', colors.join(' + '), n, price
