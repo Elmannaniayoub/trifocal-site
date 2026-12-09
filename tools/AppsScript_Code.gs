@@ -1,4 +1,8 @@
 const THANK_YOU = 'https://trifocalstore.shop/orders-complated/';
+
+// Conversions API: only orders from these sites are sent, each to its own pixel.
+// The access token is NOT written here: Project Settings → Script Properties → CAPI_TOKEN
+const CAPI_PIXELS = { 'trifocal.shop': '1630948614995098', 'www.trifocal.shop': '1630948614995098' };
 const IMG = 'https://raw.githubusercontent.com/Elmannaniayoub/trifocal-site/main/img/p/';
 const SHEET = 'Commandes';
 const HEAD = ['Date', 'Statut', 'Photo', 'Produit', 'Nom', 'Téléphone', 'Ville', 'Adresse', 'Couleurs / Quantité', 'Qté', 'Prix (DH)'];
@@ -68,7 +72,55 @@ function doPost(e) {
       p['الاسم'] || '', phone, p['المدينة'] || '', p['العنوان'] || '', colors.join(' + '), n, price
     ]);
     sh.setRowHeight(sh.getLastRow(), 90);
+    try { sendCapi(p, price); } catch (err) { console.log('CAPI error: ' + err); }
   }
   return HtmlService.createHtmlOutput('<script>window.top.location.href="' + THANK_YOU + '";</script>' +
     '<a href="' + THANK_YOU + '" target="_top">✅</a>');
+}
+
+// ===== Meta Conversions API =====
+function sha(v) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, v, Utilities.Charset.UTF_8)
+    .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+function maPhone(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  if (d.indexOf('0') === 0) d = '212' + d.slice(1);
+  return d;
+}
+function sendCapi(p, price) {
+  const pixel = CAPI_PIXELS[p._site || ''];
+  const token = PropertiesService.getScriptProperties().getProperty('CAPI_TOKEN');
+  if (!pixel || !token) return;
+  const ud = { country: [sha('ma')] };
+  const ph = maPhone(p['الهاتف']); if (ph) ud.ph = [sha(ph)];
+  const ct = String(p['المدينة'] || '').toLowerCase().replace(/\s+/g, ''); if (ct) ud.ct = [sha(ct)];
+  const fn = String(p['الاسم'] || '').trim().split(/\s+/)[0].toLowerCase(); if (fn) ud.fn = [sha(fn)];
+  if (p._fbp) ud.fbp = p._fbp;
+  if (p._fbc) ud.fbc = p._fbc;
+  if (p._ua) ud.client_user_agent = p._ua;
+  const ev = {
+    event_name: 'Purchase', event_time: Math.floor(Date.now() / 1000), action_source: 'website',
+    event_source_url: p._url || ('https://' + p._site + '/'), user_data: ud,
+    custom_data: { currency: 'MAD', value: Number(price) || 0, content_name: p['produit'] || p['المنتج'] || '' }
+  };
+  if (p._eid) ev.event_id = p._eid;
+  const r = UrlFetchApp.fetch('https://graph.facebook.com/v21.0/' + pixel + '/events?access_token=' + encodeURIComponent(token), {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify({ data: [ev] }), muteHttpExceptions: true
+  });
+  console.log('CAPI ' + r.getResponseCode() + ' ' + r.getContentText());
+}
+
+// Run this once from the editor to check the token works (sends a test event, shown under "Test events")
+function testCapi() {
+  const code = PropertiesService.getScriptProperties().getProperty('CAPI_TEST_CODE') || '';
+  const token = PropertiesService.getScriptProperties().getProperty('CAPI_TOKEN');
+  const ev = { event_name: 'Purchase', event_time: Math.floor(Date.now() / 1000), action_source: 'website',
+    event_source_url: 'https://trifocal.shop/', user_data: { country: [sha('ma')], ph: [sha('212600000000')] },
+    custom_data: { currency: 'MAD', value: 149 } };
+  const body = { data: [ev] }; if (code) body.test_event_code = code;
+  const r = UrlFetchApp.fetch('https://graph.facebook.com/v21.0/1630948614995098/events?access_token=' + encodeURIComponent(token), {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true });
+  console.log(r.getResponseCode() + ' ' + r.getContentText());
 }
