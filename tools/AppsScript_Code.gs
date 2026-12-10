@@ -6,7 +6,9 @@ const CAPI_PIXELS = { 'trifocal.shop': '1630948614995098', 'www.trifocal.shop': 
 const IMG = 'https://raw.githubusercontent.com/Elmannaniayoub/trifocal-site/main/img/p/';
 const IMG_NEW = 'https://raw.githubusercontent.com/Elmannaniayoub/trifocal-shop/main/img/p/';   // pictures of trifocal.shop products
 const SHEET = 'Commandes';
-const HEAD = ['Date', 'Statut', 'Photo', 'Produit', 'Nom', 'Téléphone', 'Ville', 'Adresse', 'Couleurs / Quantité', 'Qté', 'Prix (DH)'];
+const HEAD = ['Date', 'Statut', 'Photo', 'Produit', 'Nom', 'Téléphone', 'Ville', 'Adresse', 'Couleurs / Quantité', 'Qté', 'Prix (DH)', 'IP'];
+const IP_COL = 12;          // column L, hidden
+const BLOCKED = 'Bloqués';  // tab: one IP per line in column A → orders from these IPs are ignored
 
 // Arabic product name on the site → French name + picture
 const PRODUCTS = [
@@ -51,7 +53,18 @@ function sheet() {
     sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold').setBackground('#3a1622').setFontColor('#ffffff');
     sh.setFrozenRows(1);
   }
+  if (sh.getRange(1, IP_COL).getValue() !== 'IP') {   // add the hidden IP column once
+    sh.getRange(1, IP_COL).setValue('IP').setFontWeight('bold').setBackground('#3a1622').setFontColor('#ffffff');
+    sh.hideColumns(IP_COL);
+  }
   return sh;
+}
+
+function blockedIps() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let b = ss.getSheetByName(BLOCKED);
+  if (!b) { b = ss.insertSheet(BLOCKED); b.getRange(1, 1, 1, 2).setValues([['IP bloquée', 'Note']]).setFontWeight('bold'); }
+  return b.getRange(1, 1, Math.max(b.getLastRow(), 1), 1).getDisplayValues().map(r => String(r[0]).trim()).filter(Boolean);
 }
 
 function doPost(e) {
@@ -68,6 +81,8 @@ function doPost(e) {
     if (p['زوج من نفس الموديل']) colors.push('x2 même modèle');
     const n = Number(p['العدد']) || colors.length || 1;
     const price = Number(p['الثمن']) || ({1: 149, 2: 200, 3: 250})[n] || '';
+    const ip = String(p._ip || '').trim();
+    if (ip && blockedIps().indexOf(ip) >= 0) return HtmlService.createHtmlOutput('<script>window.top.location.href="' + THANK_YOU + '";</script>');
     const phone = "'" + String(p['الهاتف'] || '').replace(/\s+/g, '');
     // same phone number already ordered in the last 12 hours → ignore this order (fake / repeated orders)
     const digits = String(p['الهاتف'] || '').replace(/\D/g, '').slice(-9);
@@ -83,7 +98,7 @@ function doPost(e) {
     const photo = prod[2] ? '=IMAGE("' + (/trifocal\.shop$/.test(p._site || '') ? IMG_NEW : IMG) + prod[2] + '.jpg")' : '';
     sh.appendRow([
       Utilities.formatDate(new Date(), 'Africa/Casablanca', 'yyyy-MM-dd HH:mm'), 'Nouveau', photo, prod[1],
-      p['الاسم'] || '', phone, p['المدينة'] || '', p['العنوان'] || '', colors.join(' + '), n, price
+      p['الاسم'] || '', phone, p['المدينة'] || '', p['العنوان'] || '', colors.join(' + '), n, price, ip
     ]);
     sh.setRowHeight(sh.getLastRow(), 90);
     try { sendCapi(p, price); } catch (err) { console.log('CAPI error: ' + err); }
