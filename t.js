@@ -35,11 +35,42 @@ function orderBase(f) {
   return { n: n, v: v };
 }
 
+// ===== 1 order every 12 hours per browser (stops fake / repeated orders) =====
+var ORDER_GAP = 12 * 3600 * 1000;
+function lastOrder() {
+  var t = 0;
+  try { t = +(localStorage.getItem('tf_last_order') || 0); } catch (e) {}
+  var m = document.cookie.match('(?:^|; )tf_last_order=(\\d+)'); if (m) t = Math.max(t, +m[1]);
+  return t;
+}
+function markOrder() {
+  var now = Date.now();
+  try { localStorage.setItem('tf_last_order', String(now)); } catch (e) {}
+  document.cookie = 'tf_last_order=' + now + ';max-age=' + (12 * 3600) + ';path=/;SameSite=Lax';
+}
+function blockedBox() {
+  if (document.getElementById('tf-block')) { document.getElementById('tf-block').style.display = 'flex'; return; }
+  var msg = encodeURIComponent('السلام عليكم، درت طلب فالموقع و بغيت نزيد ولا نبدل شي حاجة');
+  var d = document.createElement('div'); d.id = 'tf-block';
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(30,15,20,.55);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Cairo,Tahoma,sans-serif;direction:rtl';
+  d.innerHTML = '<div style="background:#fff;border-radius:22px;max-width:360px;width:100%;padding:20px 18px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
+    '<div style="font-size:40px;line-height:1">✅</div>' +
+    '<div style="font-size:19px;font-weight:900;color:#3a1622;margin-top:8px">الطلب ديالك وصلنا من قبل</div>' +
+    '<div style="font-size:15px;font-weight:600;color:#6b4a55;margin-top:6px;line-height:1.6">غادي نتاصلو بيك قريب باش نأكدو الطلب.<br>إلا بغيتي تزيد ولا تبدل شي حاجة، كتب لينا فالواتساب 👇</div>' +
+    '<a href="https://wa.me/212697954815?text=' + msg + '" target="_blank" rel="noopener" style="display:block;margin-top:14px;background:#25D366;color:#fff;text-decoration:none;border-radius:14px;padding:11px 10px 13px;font-size:18px;font-weight:900">واتساب 06 97 95 48 15</a>' +
+    '<button type="button" style="margin-top:10px;background:none;border:0;color:#8a6b74;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer">سد</button></div>';
+  d.querySelector('button').onclick = function () { d.style.display = 'none'; };
+  d.onclick = function (ev) { if (ev.target === d) d.style.display = 'none'; };
+  document.body.appendChild(d);
+}
+
 // Send order to Google Sheet in the background, then go to thank-you page at once
 document.addEventListener('submit', function (e) {
   var f = e.target;
   if (!f.action || f.action.indexOf('/macros/s/') < 0) return;
   e.preventDefault();
+  if (Date.now() - lastOrder() < ORDER_GAP) { blockedBox(); return; }
+  markOrder();
   var btn = f.querySelector('button[type=submit]');
   if (btn) { btn.style.pointerEvents = 'none'; btn.textContent = '⏳ جاري الإرسال...'; btn.style.opacity = '.85'; btn.style.animation = 'none'; }
   var info = orderInfo(f), value = info.v;
