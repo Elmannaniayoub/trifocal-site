@@ -69,6 +69,17 @@ function doPost(e) {
     const n = Number(p['العدد']) || colors.length || 1;
     const price = Number(p['الثمن']) || ({1: 149, 2: 200, 3: 250})[n] || '';
     const phone = "'" + String(p['الهاتف'] || '').replace(/\s+/g, '');
+    // same phone number already ordered in the last 12 hours → ignore this order (fake / repeated orders)
+    const digits = String(p['الهاتف'] || '').replace(/\D/g, '').slice(-9);
+    const last = sh.getLastRow();
+    if (digits && last > 1) {
+      const from = Math.max(2, last - 300);
+      const rows = sh.getRange(from, 1, last - from + 1, 6).getDisplayValues();
+      const cutoff = Date.now() - 12 * 3600 * 1000;
+      const dup = rows.some(r => String(r[5]).replace(/\D/g, '').slice(-9) === digits &&
+        new Date(String(r[0]).replace(' ', 'T') + ':00+01:00').getTime() > cutoff);
+      if (dup) return HtmlService.createHtmlOutput('<script>window.top.location.href="' + THANK_YOU + '";</script>');
+    }
     const photo = prod[2] ? '=IMAGE("' + (/trifocal\.shop$/.test(p._site || '') ? IMG_NEW : IMG) + prod[2] + '.jpg")' : '';
     sh.appendRow([
       Utilities.formatDate(new Date(), 'Africa/Casablanca', 'yyyy-MM-dd HH:mm'), 'Nouveau', photo, prod[1],
