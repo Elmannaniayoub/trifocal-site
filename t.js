@@ -36,8 +36,14 @@ function orderBase(f) {
 }
 
 // visitor IP, sent with the order (hidden column in the sheet, used to block fake orders)
+// IPs that sent fake orders: the form never sends for them, and no more pixel events
+var BLOCKED_IPS = ['102.102.245.200'];
 window.__tfip = '';
-try { fetch('https://api.ipify.org?format=json').then(function (r) { return r.json(); }).then(function (j) { window.__tfip = j.ip || ''; }).catch(function () {}); } catch (e) {}
+window.__tfblocked = false;
+try { fetch('https://api.ipify.org?format=json').then(function (r) { return r.json(); }).then(function (j) {
+  window.__tfip = j.ip || '';
+  if (BLOCKED_IPS.indexOf(window.__tfip) >= 0) { window.__tfblocked = true; window.fbq = function () {}; }
+}).catch(function () {}); } catch (e) {}
 
 // ===== 1 order every 12 hours per browser (stops fake / repeated orders) =====
 var ORDER_GAP = 12 * 3600 * 1000;
@@ -73,7 +79,7 @@ document.addEventListener('submit', function (e) {
   var f = e.target;
   if (!f.action || f.action.indexOf('/macros/s/') < 0) return;
   e.preventDefault();
-  if (Date.now() - lastOrder() < ORDER_GAP) { blockedBox(); return; }
+  if (window.__tfblocked || Date.now() - lastOrder() < ORDER_GAP) { blockedBox(); return; }
   markOrder();
   var btn = f.querySelector('button[type=submit]');
   if (btn) { btn.style.pointerEvents = 'none'; btn.textContent = '⏳ جاري الإرسال...'; btn.style.opacity = '.85'; btn.style.animation = 'none'; }
