@@ -49,26 +49,40 @@ p{font-size:19px;line-height:1.8;margin:0 0 6px;color:#5b3a44}
   var MEN = [
     ['starry-watch','ساعة السما والنجوم','Montre ciel étoilé (bracelet cuir bleu)',299],
     ['skeleton-red-watch','ساعة سكيليتون الشفافة','Montre squelette transparente (rouge)',299],
+    ['five-dial-watch','ساعة الخمس واجهات','Montre 5 cadrans (noire et dorée)',299],
     ['fensir-watch','ساعة FENSIR بالحجر','Montre FENSIR strass (or rose et rouge)',299],
     ['sport-watch','ساعة بريستيج سبور (حمرا وبيضا)','Montre sport prestige rouge et blanche',299],
     ['gold-diver-watch','الساعة الذهبية بالظهر الشفاف','Montre dorée fond transparent (COMUDIR, quartz)',199],
-    ['orange-sport-watch','الساعة الرياضية الكحلة والليمونية','Montre sport noire et orange (KIMSDUN)',239]
+    ['orange-sport-watch','الساعة الرياضية الكحلة والليمونية','Montre sport noire et orange (KIMSDUN)',239],
+    ['triangle-watch','ساعة المثلث الكحلة والروز گولد','Montre triangle noire et or rose (LIBOGER)',169]
   ];
-  var UPSELL = { 'five-dial-watch': MEN };
+  var WOMEN = [
+    ['gold-chain-watch','ساعة السلاسل الذهبية','Montre dorée bracelet multi-chaînes (CUSSI)',199],
+    ['stones-white-watch','ساعة الأحجار الملونة (حزام بيض)','Montre pierres colorées tournantes (bracelet blanc)',169],
+    ['stones-red-watch','ساعة الأحجار الملونة (حزام حمر)','Montre pierres colorées tournantes (bracelet rouge)',199],
+    ['gold-cuff-watch','ساعة السوار الذهبي','Montre manchette dorée (cadran rectangle)',169],
+    ['bangle-watch','ساعة الجوهرة الذهبية (ساعة + دبليج)','Montre bracelet jonc dorée à perle (SUNLIFEX)',199],
+    ['vintage-watch','ساعة ڤينتاج','Montre vintage bracelet cuir',199],
+    ['pearl-watch','ساعة اللؤلؤة SUNLIFEX','Montre Perle SUNLIFEX',149]
+  ];
+  var GROUPS = [[MEN, 'm'], [WOMEN, 'f']];
+  var q0 = new URLSearchParams(location.search).get('s') || '', list = null, sex = 'm';
+  GROUPS.forEach(function (g) { if (g[0].some(function (x) { return x[0] === q0; })) { list = g[0].filter(function (x) { return x[0] !== q0; }).slice(0, 6); sex = g[1]; } });
+  var UPSELL = {}; if (list) UPSELL[q0] = list;
   var q = new URLSearchParams(location.search), sl = q.get('s') || '';
   var list = UPSELL[sl]; if (!list) return;
   var c = {}; try { c = JSON.parse(localStorage.getItem('tf_cust') || '{}'); } catch (e) {}
-  var demo = q.get('demo') === '1'; if (demo) c = { n: 'demo', ph: '0600000000', act: 'demo', t: 1 };
+  var demo = q.get('demo') === '1'; if (demo) c = { n: 'demo', ph: '0600000000', act: 'demo', t: Date.now() };
   if (!c.ph || !c.act || Date.now() - (c.t || 0) > 2 * 3600 * 1000) return;
   var added = {}; try { added = JSON.parse(localStorage.getItem('tf_up_' + c.t) || '{}'); } catch (e) {}
   var off = function (p) { return Math.round(p * 0.7); };
-  var h = '<div class="bad" dir="ltr">-30%</div><h2>🎁 عرض خاص ليك دابا</h2><div class="sb">زيد ساعة ثانية مع نفس الطلب ب <b style="color:#e63946" dir="ltr">-30%</b><br>كتوصلك مع الطلب الأول، والتوصيل فابور</div><div class="ug">';
+  var h = '<div class="bad" dir="ltr">-30%</div><h2>🎁 عرض خاص ليك دابا</h2><div class="sb">' + (sex === 'f' ? 'زيدي' : 'زيد') + ' ساعة ثانية مع نفس الطلب ب <b style="color:#e63946" dir="ltr">-30%</b><br>كتوصلك مع الطلب الأول، والتوصيل فابور</div><div class="ug">';
   list.forEach(function (x, i) {
     var done = added[x[0]];
     h += '<div class="uc"><img src="../img/p/' + x[0] + '.jpg" alt="" loading="lazy"><div class="nm">' + x[1] + '</div>' +
       '<div class="pr"><s>' + x[3] + '</s><b>' + off(x[3]) + '</b> درهم</div>' +
       '<a class="lk" href="../' + x[0] + '/" target="_blank" rel="noopener">شوف الصور ↗</a>' +
-      '<button type="button" data-i="' + i + '"' + (done ? ' class="ok2" disabled>✅ تزادت مع الطلب' : '>➕ زيدها مع الطلب') + '</button></div>';
+      '<button type="button" data-i="' + i + '"' + (done ? ' class="ok2" disabled>✅ تزادت مع الطلب' : '>➕ ' + (sex === 'f' ? 'زيديها' : 'زيدها') + ' مع الطلب') + '</button></div>';
   });
   h += '</div>';
   var box = document.getElementById('up'); box.className = 'up'; box.innerHTML = h;
