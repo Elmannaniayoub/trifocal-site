@@ -58,6 +58,7 @@ p{font-size:19px;line-height:1.8;margin:0 0 6px;color:#5b3a44}
   var q = new URLSearchParams(location.search), sl = q.get('s') || '';
   var list = UPSELL[sl]; if (!list) return;
   var c = {}; try { c = JSON.parse(localStorage.getItem('tf_cust') || '{}'); } catch (e) {}
+  var demo = q.get('demo') === '1'; if (demo) c = { n: 'demo', ph: '0600000000', act: 'demo', t: 1 };
   if (!c.ph || !c.act || Date.now() - (c.t || 0) > 2 * 3600 * 1000) return;
   var added = {}; try { added = JSON.parse(localStorage.getItem('tf_up_' + c.t) || '{}'); } catch (e) {}
   var off = function (p) { return Math.round(p * 0.7); };
@@ -81,9 +82,9 @@ p{font-size:19px;line-height:1.8;margin:0 0 6px;color:#5b3a44}
     d.set('الأثمنة', '1 = ' + v + ' درهم'); d.set('الاسم', c.n || ''); d.set('الهاتف', c.ph || '');
     d.set('المدينة', c.c || ''); d.set('العنوان', c.a || ''); d.set('العدد', 1); d.set('الثمن', v);
     d.set('_ip', window.__tfip || ''); d.set('_upsell', '1');
-    try { fetch(c.act, { method: 'POST', mode: 'no-cors', body: d, keepalive: true }); } catch (e) {}
-    if (window.fbq) fbq('track', 'Purchase', { currency: 'MAD', value: v });
-    added[x[0]] = 1; try { localStorage.setItem('tf_up_' + c.t, JSON.stringify(added)); } catch (e) {}
+    if (!demo) { try { fetch(c.act, { method: 'POST', mode: 'no-cors', body: d, keepalive: true }); } catch (e) {} }
+    if (!demo && window.fbq) fbq('track', 'Purchase', { currency: 'MAD', value: v });
+    if (!demo) added[x[0]] = 1; try { localStorage.setItem('tf_up_' + c.t, JSON.stringify(added)); } catch (e) {}
     setTimeout(function () { b.className = 'ok2'; b.textContent = '✅ تزادت مع الطلب'; }, 500);
   });
 })();
