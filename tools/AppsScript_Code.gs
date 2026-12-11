@@ -87,7 +87,8 @@ function doPost(e) {
     // same phone number already ordered in the last 12 hours → ignore this order (fake / repeated orders)
     const digits = String(p['الهاتف'] || '').replace(/\D/g, '').slice(-9);
     const last = sh.getLastRow();
-    if (digits && last > 1) {
+    // an extra item added on the thank-you page (-30% offer) is allowed even with the same phone
+    if (digits && last > 1 && !p._upsell) {
       const from = Math.max(2, last - 300);
       const rows = sh.getRange(from, 1, last - from + 1, 6).getDisplayValues();
       const cutoff = Date.now() - 12 * 3600 * 1000;

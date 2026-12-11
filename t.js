@@ -86,7 +86,9 @@ document.addEventListener('submit', function (e) {
   var info = orderInfo(f), value = info.v;
   px('InitiateCheckout', { currency: 'MAD', value: value });
   var done = false;
-  var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value; };
+  var sl = (f.querySelector('input[name="slug"]') || {}).value || '';
+  try { localStorage.setItem('tf_cust', JSON.stringify({ n: (f.querySelector('[name="الاسم"]') || {}).value || '', ph: (f.querySelector('[name="الهاتف"]') || {}).value || '', c: (f.querySelector('[name="المدينة"]') || {}).value || '', a: (f.querySelector('[name="العنوان"]') || {}).value || '', s: sl, act: f.action, t: Date.now() })); } catch (e3) {}
+  var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value + (sl ? '&s=' + encodeURIComponent(sl) : ''); };
   var body = (function(){ var d = new URLSearchParams(new FormData(f)); d.set('العدد', info.n); d.set('الثمن', info.v); d.set('_ip', window.__tfip || ''); return d; })();
   // keepalive: the browser keeps sending the order even after the page changes
   try { fetch(f.action, { method: 'POST', mode: 'no-cors', body: body, keepalive: true }); }

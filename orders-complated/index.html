@@ -26,10 +26,68 @@ p{font-size:19px;line-height:1.8;margin:0 0 6px;color:#5b3a44}
 .box div{font-size:17px;font-weight:700;padding:7px 0;border-bottom:1px solid #f3e2e8}.box div:last-child{border:0}
 .btn{display:block;padding:16px;border-radius:40px;font-size:21px;font-weight:800;text-decoration:none;margin:12px 0}
 .wa{background:#25D366;color:#fff}.home{background:#3a1622;color:#fff}
+
+.up{background:#fff;border-radius:22px;padding:16px 14px 14px;margin:6px 0 22px;box-shadow:0 10px 26px rgba(58,22,34,.12);text-align:center;border:2px dashed #e0a43a}
+.up h2{margin:0;font-size:22px;font-weight:900;color:#3a1622}.up .sb{font-size:15px;color:#6b4a55;font-weight:700;margin:4px 0 12px;line-height:1.6}
+.up .bad{display:inline-block;background:#e63946;color:#fff;font-weight:900;border-radius:20px;padding:2px 12px;font-size:16px;margin-bottom:6px}
+.ug{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.uc{background:#fbf6f2;border:1.5px solid #f0e2d8;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.uc img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#eee}
+.uc .nm{font-size:14px;font-weight:800;line-height:1.4;padding:6px 6px 0;min-height:40px;color:#3a1622}
+.uc .pr{font-size:15px;padding:2px 0 6px}.uc .pr s{color:#9a8088;font-weight:700;margin:0 8px}.uc .pr b{color:#e63946;font-size:20px;font-weight:900}
+.uc button{margin:auto 8px 8px;border:0;border-radius:12px;background:#111;color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:9px 4px;cursor:pointer}
+.uc button.ok2{background:#25a35a}.uc button:disabled{opacity:.95;cursor:default}
+.uc a.lk{font-size:12px;color:#8a6b74;font-weight:700;text-decoration:none;padding:0 0 6px}
 </style></head><body><div class="c">
 <div class="ok">✓</div>
 <h1>شكرا! الطلب ديالك توصلنا</h1>
 <p>غادي نتاصلو بيك قريب باش نأكدو معاك الطلب 📞<br>خلي التليفون قريب منك</p>
+<div id="up"></div>
+<script>
+(function(){
+  // similar products shown after an order, the 2nd item at -30%
+  var MEN = [
+    ['starry-watch','ساعة السما والنجوم','Montre ciel étoilé (bracelet cuir bleu)',299],
+    ['skeleton-red-watch','ساعة سكيليتون الشفافة','Montre squelette transparente (rouge)',299],
+    ['fensir-watch','ساعة FENSIR بالحجر','Montre FENSIR strass (or rose et rouge)',299],
+    ['sport-watch','ساعة بريستيج سبور (حمرا وبيضا)','Montre sport prestige rouge et blanche',299],
+    ['gold-diver-watch','الساعة الذهبية بالظهر الشفاف','Montre dorée fond transparent (COMUDIR, quartz)',199],
+    ['orange-sport-watch','الساعة الرياضية الكحلة والليمونية','Montre sport noire et orange (KIMSDUN)',239]
+  ];
+  var UPSELL = { 'five-dial-watch': MEN };
+  var q = new URLSearchParams(location.search), sl = q.get('s') || '';
+  var list = UPSELL[sl]; if (!list) return;
+  var c = {}; try { c = JSON.parse(localStorage.getItem('tf_cust') || '{}'); } catch (e) {}
+  if (!c.ph || !c.act || Date.now() - (c.t || 0) > 2 * 3600 * 1000) return;
+  var added = {}; try { added = JSON.parse(localStorage.getItem('tf_up_' + c.t) || '{}'); } catch (e) {}
+  var off = function (p) { return Math.round(p * 0.7); };
+  var h = '<div class="bad" dir="ltr">-30%</div><h2>🎁 عرض خاص ليك دابا</h2><div class="sb">زيد ساعة ثانية مع نفس الطلب ب <b style="color:#e63946" dir="ltr">-30%</b><br>كتوصلك مع الطلب الأول، والتوصيل فابور</div><div class="ug">';
+  list.forEach(function (x, i) {
+    var done = added[x[0]];
+    h += '<div class="uc"><img src="../img/p/' + x[0] + '.jpg" alt="" loading="lazy"><div class="nm">' + x[1] + '</div>' +
+      '<div class="pr"><s>' + x[3] + '</s><b>' + off(x[3]) + '</b> درهم</div>' +
+      '<a class="lk" href="../' + x[0] + '/" target="_blank" rel="noopener">شوف الصور ↗</a>' +
+      '<button type="button" data-i="' + i + '"' + (done ? ' class="ok2" disabled>✅ تزادت مع الطلب' : '>➕ زيدها مع الطلب') + '</button></div>';
+  });
+  h += '</div>';
+  var box = document.getElementById('up'); box.className = 'up'; box.innerHTML = h;
+  box.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-i]'); if (!b || b.disabled) return;
+    var x = list[+b.getAttribute('data-i')], v = off(x[3]);
+    b.disabled = true; b.textContent = '⏳ ...';
+    var d = new URLSearchParams();
+    d.set('المنتج', x[1] + ' (عرض -30% مع الطلب)'); d.set('produit', x[2]); d.set('slug', x[0]);
+    d.set('الكمية', 'AJOUT -30% avec la commande précédente = ' + v + ' DH');
+    d.set('الأثمنة', '1 = ' + v + ' درهم'); d.set('الاسم', c.n || ''); d.set('الهاتف', c.ph || '');
+    d.set('المدينة', c.c || ''); d.set('العنوان', c.a || ''); d.set('العدد', 1); d.set('الثمن', v);
+    d.set('_ip', window.__tfip || ''); d.set('_upsell', '1');
+    try { fetch(c.act, { method: 'POST', mode: 'no-cors', body: d, keepalive: true }); } catch (e) {}
+    if (window.fbq) fbq('track', 'Purchase', { currency: 'MAD', value: v });
+    added[x[0]] = 1; try { localStorage.setItem('tf_up_' + c.t, JSON.stringify(added)); } catch (e) {}
+    setTimeout(function () { b.className = 'ok2'; b.textContent = '✅ تزادت مع الطلب'; }, 500);
+  });
+})();
+</script>
 <div class="box">
 <div>🚚 التوصيل فابور لجميع المدن</div>
 <div>👓 جربيها قدام الموزع عاد خلصي</div>
