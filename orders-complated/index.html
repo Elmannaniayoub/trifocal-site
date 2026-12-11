@@ -65,9 +65,24 @@ p{font-size:19px;line-height:1.8;margin:0 0 6px;color:#5b3a44}
     ['vintage-watch','ساعة ڤينتاج','Montre vintage bracelet cuir',199],
     ['pearl-watch','ساعة اللؤلؤة SUNLIFEX','Montre Perle SUNLIFEX',149]
   ];
-  var GROUPS = [[MEN, 'm'], [WOMEN, 'f']];
+  var GL_MEN = [
+    ['reading-glasses','نظارة القراية +1 (ضد الضو الزرق)','Lunettes de lecture +1 homme anti lumière bleue',149],
+    ['drive-day-night','نظارة النهار + نظارة الليل','Lunettes Jour (polarisées photochromiques) + Nuit (jaunes)',149],
+    ['square-black','نظارة شمس مربعة كحلة بولاريزي','Lunettes de soleil carrées noires polarisées',99]
+  ];
+  var GL_WOMEN = [
+    ['snow-cateye','نظارة كات آي الثلج 2 في 1','Cat-Eye Neige 2-en-1 (clip solaire)',199],
+    ['cateye-7','نظارة كات آي بلونين','Cat-Eye Bicolore (couleur à confirmer)',149],
+    ['butterfly','نظارة الفراشة','Lunettes Papillon (couleur à confirmer)',149],
+    ['v-sunglasses','نظارة V الشمسية','Lunettes Soleil Star V (couleur à confirmer)',149],
+    ['cateye-5','نظارة كات آي','Cat-Eye Classique (couleur à confirmer)',149],
+    ['cateye-4','نظارة كات آي ضد الضو الزرق','Cat-Eye Anti-Lumière Bleue (couleur à confirmer)',149],
+    ['white-square','نظارة شمسية كبيرة بيضاء','Lunettes Soleil Carré Blanc',99]
+  ];
+  var GROUPS = [[MEN, 'm', 'ساعة ثانية'], [WOMEN, 'f', 'ساعة ثانية'], [GL_MEN, 'm', 'نظارة ثانية'], [GL_WOMEN, 'f', 'نظارة ثانية']];
+  var noun = 'ساعة ثانية';
   var q0 = new URLSearchParams(location.search).get('s') || '', list = null, sex = 'm';
-  GROUPS.forEach(function (g) { if (g[0].some(function (x) { return x[0] === q0; })) { list = g[0].filter(function (x) { return x[0] !== q0; }).slice(0, 6); sex = g[1]; } });
+  GROUPS.forEach(function (g) { if (g[0].some(function (x) { return x[0] === q0; })) { list = g[0].filter(function (x) { return x[0] !== q0; }).slice(0, 6); sex = g[1]; noun = g[2]; } });
   var UPSELL = {}; if (list) UPSELL[q0] = list;
   var q = new URLSearchParams(location.search), sl = q.get('s') || '';
   var list = UPSELL[sl]; if (!list) return;
@@ -76,7 +91,7 @@ p{font-size:19px;line-height:1.8;margin:0 0 6px;color:#5b3a44}
   if (!c.ph || !c.act || Date.now() - (c.t || 0) > 2 * 3600 * 1000) return;
   var added = {}; try { added = JSON.parse(localStorage.getItem('tf_up_' + c.t) || '{}'); } catch (e) {}
   var off = function (p) { return Math.round(p * 0.7); };
-  var h = '<div class="bad" dir="ltr">-30%</div><h2>🎁 عرض خاص ليك دابا</h2><div class="sb">' + (sex === 'f' ? 'زيدي' : 'زيد') + ' ساعة ثانية مع نفس الطلب ب <b style="color:#e63946" dir="ltr">-30%</b><br>كتوصلك مع الطلب الأول، والتوصيل فابور</div><div class="ug">';
+  var h = '<div class="bad" dir="ltr">-30%</div><h2>🎁 عرض خاص ليك دابا</h2><div class="sb">' + (sex === 'f' ? 'زيدي' : 'زيد') + ' ' + noun + ' مع نفس الطلب ب <b style="color:#e63946" dir="ltr">-30%</b><br>كتوصلك مع الطلب الأول، والتوصيل فابور</div><div class="ug">';
   list.forEach(function (x, i) {
     var done = added[x[0]];
     h += '<div class="uc"><img src="../img/p/' + x[0] + '.jpg" alt="" loading="lazy"><div class="nm">' + x[1] + '</div>' +
