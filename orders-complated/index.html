@@ -37,6 +37,7 @@ p{font-size:19px;line-height:1.8;margin:0 0 6px;color:#5b3a44}
 .uc .pr{font-size:15px;padding:2px 0 6px}.uc .pr s{color:#9a8088;font-weight:700;margin:0 8px}.uc .pr b{color:#e63946;font-size:20px;font-weight:900}
 .uc button{margin:auto 8px 8px;border:0;border-radius:12px;background:#111;color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:9px 4px;cursor:pointer}
 .uc button.ok2{background:#25a35a}.uc button:disabled{opacity:.95;cursor:default}
+.gf{margin-top:18px;padding-top:16px;border-top:2px dashed #e0a43a}
 .uc a.lk{font-size:12px;color:#8a6b74;font-weight:700;text-decoration:none;padding:0 0 6px}
 </style></head><body><div class="c">
 <div class="ok">✓</div>
@@ -91,15 +92,25 @@ p{font-size:19px;line-height:1.8;margin:0 0 6px;color:#5b3a44}
   if (!c.ph || !c.act || Date.now() - (c.t || 0) > 2 * 3600 * 1000) return;
   var added = {}; try { added = JSON.parse(localStorage.getItem('tf_up_' + c.t) || '{}'); } catch (e) {}
   var off = function (p) { return Math.round(p * 0.7); };
-  var h = '<div class="bad" dir="ltr">-30%</div><h2>🎁 عرض خاص ليك دابا</h2><div class="sb">' + (sex === 'f' ? 'زيدي' : 'زيد') + ' ' + noun + ' مع نفس الطلب ب <b style="color:#e63946" dir="ltr">-30%</b><br>كتوصلك مع الطلب الأول، والتوصيل فابور</div><div class="ug">';
-  list.forEach(function (x, i) {
+  var all = list.slice();
+  var card = function (x) {
     var done = added[x[0]];
-    h += '<div class="uc"><img src="../img/p/' + x[0] + '.jpg" alt="" loading="lazy"><div class="nm">' + x[1] + '</div>' +
+    return '<div class="uc"><img src="../img/p/' + x[0] + '.jpg" alt="" loading="lazy"><div class="nm">' + x[1] + '</div>' +
       '<div class="pr"><s>' + x[3] + '</s><b>' + off(x[3]) + '</b> درهم</div>' +
       '<a class="lk" href="../' + x[0] + '/" target="_blank" rel="noopener">شوف الصور ↗</a>' +
-      '<button type="button" data-i="' + i + '"' + (done ? ' class="ok2" disabled>✅ تزادت مع الطلب' : '>➕ ' + (sex === 'f' ? 'زيديها' : 'زيدها') + ' مع الطلب') + '</button></div>';
-  });
+      '<button type="button" data-i="' + (all.indexOf(x)) + '"' + (done ? ' class="ok2" disabled>✅ تزادت مع الطلب' : '>➕ ' + (sex === 'f' ? 'زيديها' : 'زيدها') + ' مع الطلب') + '</button></div>';
+  };
+  var h = '<div class="bad" dir="ltr">-30%</div><h2>🎁 عرض خاص ليك دابا</h2><div class="sb">' + (sex === 'f' ? 'زيدي' : 'زيد') + ' ' + noun + ' مع نفس الطلب ب <b style="color:#e63946" dir="ltr">-30%</b><br>كتوصلك مع الطلب الأول، والتوصيل فابور</div><div class="ug">';
+  list.forEach(function (x) { h += card(x); });
   h += '</div>';
+  // gift section: watches of the other sex (for the husband / father, or the wife / mother)
+  var gift = (sex === 'f' ? MEN : WOMEN).filter(function (x) { return x[0] !== q0; }).slice(0, 6);
+  gift.forEach(function (x) { all.push(x); });
+  h += '<div class="gf"><h2>' + (sex === 'f' ? '🎁 هدية لراجلك ولا لباباك' : '🎁 هدية لمراتك ولا لماماك') + '</h2><div class="sb">' +
+    (sex === 'f' ? 'ساعات رجالية ب' : 'ساعات نسائية ب') + ' <b style="color:#e63946" dir="ltr">-30%</b>، كتوصل مع نفس الطلب</div><div class="ug">';
+  gift.forEach(function (x) { h += card(x); });
+  h += '</div></div>';
+  list = all;
   var box = document.getElementById('up'); box.className = 'up'; box.innerHTML = h;
   box.addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-i]'); if (!b || b.disabled) return;
