@@ -63,6 +63,11 @@ body{font-family:Cairo,Tahoma,sans-serif;color:var(--ink);background:var(--navy)
 .vid{background:var(--navy2);border:1px solid var(--navy3);border-radius:18px;padding:8px;margin-top:9px;color:#fff}
 .vid b{display:block;font-size:16.5px;color:var(--y);margin:2px 4px 6px}
 .vid video{display:block;width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;object-fit:cover}
+/* hanging order button */
+.stk{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(11,18,34,0),rgba(11,18,34,.92) 40%);transform:translateY(120%);transition:transform .25s;pointer-events:none}
+.stk.on{transform:none;pointer-events:auto}
+.stk a{display:block;max-width:500px;margin:0 auto;text-align:center;text-decoration:none;background:var(--y);color:var(--ink);border-radius:30px;padding:10px 10px 13px;font-weight:900;font-size:20px;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:pulse 1.8s infinite}
+body.stkon .wrap{padding-bottom:90px}
 .trust{background:var(--y);color:var(--ink);border-radius:18px;padding:12px 14px;margin-top:9px;text-align:center}
 .trust b{font-size:19px;font-weight:900}.trust p{margin:3px 0 0;font-size:14px;font-weight:700}
 .wa{display:table;margin:14px auto 0;background:var(--navy2);border:1px solid var(--navy3);color:#fff;border-radius:20px;padding:4px 16px 7px;font-size:14px;font-weight:800}.wa a{color:var(--y);direction:ltr;unicode-bidi:isolate;text-decoration:none}
@@ -84,7 +89,7 @@ body{font-family:Cairo,Tahoma,sans-serif;color:var(--ink);background:var(--navy)
   <div class="bar"><span>🚚 التوصيل فابور</span><span>•</span><span>💵 الخلاص فالدار</span><span>•</span><span>👓 جربها قدام الموزع</span></div>
 </div>
 
-<form class="card" action="https://script.google.com/macros/s/AKfycbyZqEClmS7FjhlY4qy6xOH4J3c1-ZdD7uYYAQ2Y-Swn9dBIeH88DzP36v_nhFP2EzfGtg/exec" method="POST">
+<form class="card" id="order" action="https://script.google.com/macros/s/AKfycbyZqEClmS7FjhlY4qy6xOH4J3c1-ZdD7uYYAQ2Y-Swn9dBIeH88DzP36v_nhFP2EzfGtg/exec" method="POST">
   <input type="hidden" name="المنتج" value="نظارة 3 ف 1 (إطار + كليب الشمس + كليب الليل)">
   <input type="hidden" name="produit" value="Lunettes Aviateur 3en1 (monture + clip solaire + clip nuit jaune)">
   <input type="hidden" name="slug" value="aviator-3in1">
@@ -121,4 +126,16 @@ body{font-family:Cairo,Tahoma,sans-serif;color:var(--ink);background:var(--navy)
 <div class="trust"><b>جربها قبل ما تخلصها</b><p>كتوصلك فابور لباب الدار. كتجربها قدام الموزع، عجباتك خلص، ما عجباتكش رجعها و ما تخلص والو.</p></div>
 <div class="wa">عندك سؤال؟ واتساب: <a href="https://wa.me/212697954815">06 97 95 48 15</a></div>
 </div>
+<div class="stk" id="stk"><a href="#order">اطلب دابا – <span class="L">199</span> درهم</a></div>
+<script>
+(function(){
+  var f=document.getElementById('order'),v=document.querySelector('.vid video'),s=document.getElementById('stk'),fIn=true,vIn=false,y=0;
+  function upd(){var on=!fIn&&!vIn;s.classList.toggle('on',on);document.body.classList.toggle('stkon',on||document.body.classList.contains('stkon'));}
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(e){fIn=e[0].isIntersecting;upd();},{threshold:0.15}).observe(f);
+    if(v) new IntersectionObserver(function(e){vIn=e[0].isIntersecting;upd();},{threshold:0.35}).observe(v);
+  } else { s.classList.add('on'); document.body.classList.add('stkon'); }
+  s.querySelector('a').addEventListener('click',function(ev){ev.preventDefault();f.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){var n=f.querySelector('[name="الاسم"]');if(n)n.focus({preventScroll:true});},700);});
+})();
+</script>
 </body></html>
