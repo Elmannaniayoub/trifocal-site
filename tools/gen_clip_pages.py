@@ -207,5 +207,7 @@ html,body{{margin:0;padding:0;background:var(--tint);overflow-x:hidden}}html{{sc
 
 for m in M:
     html = T.format(script=SCRIPT, f1t=m['f1'][0], f1p=m['f1'][1], f2t=m['f2'][0], f2p=m['f2'][1], **m)
+    if m['k']=='nuit':  # best photo first: full glasses on bright marble
+        html=html.replace('hero_nuit.jpg','@@').replace('h_nuit_3.jpg','hero_nuit.jpg').replace('@@','h_nuit_3.jpg')
     open(f"{m['slug']}/index.html", 'w').write(html)
     print('wrote', m['slug'])
