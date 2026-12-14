@@ -358,7 +358,11 @@ function onStatutEdit(e) {
   if (!r || r.getSheet().getName() !== SHEET || r.getColumn() > 2 || r.getLastColumn() < 2 || r.getRow() < 2) return;
   const sh = r.getSheet();
   for (let row = r.getRow(); row <= r.getLastRow(); row++) {
-    if (sh.getRange(row, 2).getValue() === 'Confirmer' && !String(sh.getRange(row, OZ_RES).getValue()).match(/^✅/)) sendOzon(sh, row);
+    const st = sh.getRange(row, 2).getValue(), res = String(sh.getRange(row, OZ_RES).getValue());
+    if (st === 'Confirmer' && !res.match(/^✅/)) sendOzon(sh, row);
+    // Ozon's API has no "delete parcel": flag it in red so it gets removed by hand in the Ozon dashboard
+    if (st === 'Annuler' && res.match(/^✅/)) sh.getRange(row, OZ_RES)
+      .setValue('⚠️ À supprimer sur Ozon : ' + res.replace(/^✅\s*/, '')).setBackground('#f8d4d4');
   }
 }
 function findKey(o, key) {
