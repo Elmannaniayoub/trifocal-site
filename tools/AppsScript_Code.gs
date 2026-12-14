@@ -8,7 +8,8 @@ const IMG_NEW = 'https://raw.githubusercontent.com/Elmannaniayoub/trifocal-shop/
 const SHEET = 'Commandes';
 const HEAD = ['Date', 'Statut', 'Photo', 'Produit', 'Nom', 'Téléphone', 'Ville', 'Adresse', 'Couleurs / Quantité', 'Qté', 'Prix (DH)', 'IP'];
 const IP_COL = 12;          // column L, hidden
-const WA_COL = 13;          // column M: WhatsApp message sent or not
+const OZ_CITY = 13, OZ_NOTE = 14, OZ_RES = 15;   // M: Ville Ozon (dropdown), N: Commentaire pour le livreur, O: résultat Ozon
+const CITIES_TAB = 'Villes Ozon', NOTES_TAB = 'Commentaires';
 const STATUTS = ['Nouveau', 'Confirmer', 'Annuler', 'Pas de réponse'];   // dropdown in column B
 const BLOCKED = 'Bloqués';  // tab: one IP per line in column A → orders from these IPs are ignored
 
@@ -59,8 +60,9 @@ function sheet() {
     sh.getRange(1, IP_COL).setValue('IP').setFontWeight('bold').setBackground('#3a1622').setFontColor('#ffffff');
     sh.hideColumns(IP_COL);
   }
-  if (sh.getRange(1, WA_COL).getValue() !== 'WhatsApp') {
-    sh.getRange(1, WA_COL).setValue('WhatsApp').setFontWeight('bold').setBackground('#3a1622').setFontColor('#ffffff');
+  if (sh.getRange(1, OZ_CITY).getValue() !== 'Ville Ozon') {
+    sh.getRange(1, OZ_CITY, 1, 3).setValues([['Ville Ozon', 'Commentaire Ozon', 'Ozon']])
+      .setFontWeight('bold').setBackground('#3a1622').setFontColor('#ffffff');
   }
   return sh;
 }
@@ -110,10 +112,14 @@ function doPost(e) {
     sh.setRowHeight(row, 90);
     sh.getRange(row, 2).setDataValidation(statusRule());
     try { sendCapi(p, price); } catch (err) { console.log('CAPI error: ' + err); }
-    let wa = '';
-    try { wa = sendWhatsApp(p, price, prod[2] ? (/trifocal\.shop$/.test(p._site || '') ? IMG_NEW : IMG) + prod[2] + '.jpg' : ''); }
-    catch (err) { wa = '❌ ' + err; }
-    if (wa) sh.getRange(row, WA_COL).setValue(wa);
+    try {
+      const city = matchCity(p['المدينة']);
+      const cr = sh.getRange(row, OZ_CITY);
+      cr.setDataValidation(cityRule());
+      if (city) cr.setValue(city); else cr.setBackground('#ffe7c2');
+      const ard = Object.keys(p).filter(k => k.indexOf('موديل') === 0).map(k => k.replace('موديل', '').trim());
+      sh.getRange(row, OZ_NOTE).setValue(makeNote(prod[2], prod[0], n, price, ard));
+    } catch (err) { console.log('Ozon prep error: ' + err); }
   }
   return HtmlService.createHtmlOutput('<script>window.top.location.href="' + THANK_YOU + '";</script>' +
     '<a href="' + THANK_YOU + '" target="_top">✅</a>');
@@ -183,35 +189,164 @@ function setupStatut() {
   sh.setConditionalFormatRules(rules);
 }
 
-// ===== WhatsApp confirmation message (WhatsApp Cloud API) =====
-// Script Properties: WA_TOKEN (permanent token), WA_PHONE_ID (Phone number ID),
-// optional WA_TEMPLATE (default confirmation_commande) and WA_LANG (default ar).
-// The template must be approved by Meta: header = image, body = {{1}} product, {{2}} price, 3 quick-reply buttons.
-function sendWhatsApp(p, price, imageUrl) {
-  const pr = PropertiesService.getScriptProperties();
-  const token = pr.getProperty('WA_TOKEN'), phoneId = pr.getProperty('WA_PHONE_ID');
-  if (!token || !phoneId) return '';
-  const to = maPhone(p['الهاتف']);
-  if (!/^212[5-7]\d{8}$/.test(to)) return '❌ numéro invalide';
-  const comps = [];
-  if (imageUrl) comps.push({ type: 'header', parameters: [{ type: 'image', image: { link: imageUrl } }] });
-  comps.push({ type: 'body', parameters: [
-    { type: 'text', text: String(p['المنتج'] || p['produit'] || 'الطلب').slice(0, 60) },
-    { type: 'text', text: String(price || '') }
-  ]});
-  const body = { messaging_product: 'whatsapp', to: to, type: 'template',
-    template: { name: pr.getProperty('WA_TEMPLATE') || 'confirmation_commande',
-                language: { code: pr.getProperty('WA_LANG') || 'ar' }, components: comps } };
-  const r = UrlFetchApp.fetch('https://graph.facebook.com/v21.0/' + phoneId + '/messages', {
-    method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + token },
-    payload: JSON.stringify(body), muteHttpExceptions: true });
-  console.log('WA ' + r.getResponseCode() + ' ' + r.getContentText());
-  return r.getResponseCode() === 200 ? '✅ envoyé ' + Utilities.formatDate(new Date(), 'Africa/Casablanca', 'HH:mm')
-                                     : '❌ ' + r.getContentText().slice(0, 120);
+
+// =====================================================================
+// ===== OZON EXPRESS: Statut = "Confirmer" → the parcel is created in Ozon
+// Script Properties: OZON_ID (Client ID) and OZON_KEY (API key) from Ozon → Paramètres → Mon compte → Afficher la clé API
+// Optional: OZON_STOCK = 1 if Ozon keeps your stock (default 0 = ramassage), OZON_OPEN = 2 to forbid opening (default 1 = she can open/try)
+// =====================================================================
+const OZ_BASE = 'https://api.ozonexpress.ma';
+
+// Words the delivery man understands, per product page (the tab «Commentaires» overrides this list)
+const NOTES = {
+  'aviator-3in1': 'نظارة رجال 3 ف 1', 'reading-glasses': 'نظارة القراية رجال', 'square-black': 'نظارة شمس مربعة كحلة',
+  'drive-day-night': 'نظارة السياقة رجال', 'white-square': 'نظارة شمس بيضاء كبيرة', 'v-sunglasses': 'نظارة شمس V',
+  'cateye-7': 'نظارة كات آي', 'cateye-5': 'نظارة كات آي', 'cateye-4': 'نظارة كات آي', 'butterfly': 'نظارة الفراشة',
+  'snow-cateye': 'نظارة كات آي + كليب شمس', 'clip-rose': 'نظارة + كليب شمس شوكولا', 'clip-noir': 'نظارة + كليب شمس كحلة',
+  'clip-dore': 'نظارة + كليب شمس ذهبية', 'clip-chat-noir': 'نظارة كات آي + كليب شمس كحلة', 'clip-mauve': 'نظارة + كليب شمس موف',
+  'clip-marron': 'نظارة + كليب شمس قهوية',
+  'gold-diver-watch': 'ساعة ذهبية بالظهر الشفاف', 'triangle-watch': 'ساعة المثلث', 'orange-sport-watch': 'ساعة رياضية كحلة و ليمونية',
+  'five-dial-watch': 'ساعة الخمس واجهات', 'starry-watch': 'ساعة السما و النجوم', 'skeleton-red-watch': 'ساعة سكيليتون',
+  'flower-watch': 'ساعة الوردة الذهبية', 'gold-chain-watch': 'ساعة السلاسل الذهبية', 'gold-cuff-watch': 'ساعة السوار الذهبي',
+  'stones-white-watch': 'ساعة الأحجار الملونة', 'stones-red-watch': 'ساعة الأحجار الملونة حزام حمر', 'fensir-watch': 'ساعة FENSIR',
+  'sport-watch': 'ساعة بريستيج سبور', 'vintage-watch': 'ساعة ڤينتاج', 'bangle-watch': 'ساعة + دبليج', 'pearl-watch': 'ساعة اللؤلؤة',
+  'crown-set': 'طقم التاج و السلسلة و الحلقات', 'emerald-set': 'طقم أخضر: سلسلة و حلقات', 'champagne-set': 'طقم ذهبي: سلسلة و حلقات',
+  'pink-set': 'طقم وردي: سلسلة و حلقات', 'crystal-chain': 'سلسلة اليد بالكريستال', 'emerald-chain': 'سلسلة اليد بالحجر الأخضر',
+  'butterfly-rings': 'خواتم الفراشات', 'leaf-rings': 'خواتم الأوراق',
+  'sechoir-mural': 'سشوار ديال الحيط', 'coussin-sieste': 'مخدة القيلولة', 'coussin-dos': 'كوسان الكرسي', 'oreiller-cou': 'مخدة الرقبة',
+  'coussin-vague': 'مخدة الموجة'
+};
+
+function notesMap() {
+  const m = Object.assign({}, NOTES);
+  const t = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NOTES_TAB);
+  if (t && t.getLastRow() > 1) t.getRange(2, 1, t.getLastRow() - 1, 3).getDisplayValues()
+    .forEach(r => { if (r[0] && r[2]) m[String(r[0]).trim()] = String(r[2]).trim(); });
+  return m;
+}
+// e.g. «طقم التاج و السلسلة و الحلقات – 299 درهم» / «نظارة كات آي × 2 (أسود + وردي) – 200 درهم»
+function makeNote(slug, arName, n, price, colorsAr) {
+  let t = notesMap()[slug] || String(arName || '').split('•')[0].trim();
+  if (n > 1) t += ' × ' + n;
+  if (colorsAr && colorsAr.length) t += ' (' + colorsAr.join(' + ') + ')';
+  return t + ' – ' + price + ' درهم';
 }
 
-// Run from the editor to test on your own number (Script Property WA_TEST_PHONE, e.g. 0644041756)
-function testWhatsApp() {
-  const ph = PropertiesService.getScriptProperties().getProperty('WA_TEST_PHONE');
-  console.log(sendWhatsApp({ 'الهاتف': ph, 'المنتج': 'نظارة + كليب ديال الشمس' }, 199, IMG + 'clip-dore.jpg'));
+// ----- cities -----
+function citiesList() {
+  const c = CacheService.getScriptCache(), k = 'oz_cities';
+  const hit = c.get(k); if (hit) return JSON.parse(hit);
+  const j = JSON.parse(UrlFetchApp.fetch(OZ_BASE + '/cities').getContentText());
+  const list = Object.keys(j.CITIES || {}).map(id => [j.CITIES[id].NAME, Number(j.CITIES[id].ID), j.CITIES[id]['DELIVERED-PRICE']]);
+  c.put(k, JSON.stringify(list), 21600);
+  return list;
+}
+// Run once (and again if Ozon adds cities): writes all Ozon cities in the tab «Villes Ozon» used by the dropdown
+function setupOzon() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let t = ss.getSheetByName(CITIES_TAB) || ss.insertSheet(CITIES_TAB);
+  const list = citiesList().sort((a, b) => a[0].localeCompare(b[0]));
+  t.clear(); t.getRange(1, 1, 1, 3).setValues([['Ville', 'ID', 'Prix livraison']]).setFontWeight('bold');
+  t.getRange(2, 1, list.length, 3).setValues(list);
+  const sh = sheet();
+  sh.getRange(2, OZ_CITY, Math.max(sh.getMaxRows() - 1, 1), 1).setDataValidation(cityRule());
+  ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'onStatutEdit').forEach(x => ScriptApp.deleteTrigger(x));
+  ScriptApp.newTrigger('onStatutEdit').forSpreadsheet(ss).onEdit().create();
+}
+function cityRule() {
+  const t = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CITIES_TAB);
+  return t ? SpreadsheetApp.newDataValidation().requireValueInRange(t.getRange('A2:A'), true).setAllowInvalid(true).build()
+           : SpreadsheetApp.newDataValidation().setAllowInvalid(true).requireTextIsEmail().build();
+}
+const CITY_AR = {
+  'اكادير': 'Agadir', 'أكادير': 'Agadir', 'انزكان': 'Inezgane', 'إنزكان': 'Inezgane', 'ايت ملول': 'Ait Melloul', 'أيت ملول': 'Ait Melloul',
+  'الدشيرة': 'Dcheira', 'الرباط': 'Rabat', 'مراكش': 'Marrakech', 'فاس': 'Fes', 'مكناس': 'Meknes', 'طنجة': 'Tanger', 'تطوان': 'Tetouan',
+  'وجدة': 'Oujda', 'القنيطرة': 'Kenitra', 'سلا': 'Sale', 'تمارة': 'Temara', 'الجديدة': 'El Jadida', 'اسفي': 'Safi', 'آسفي': 'Safi',
+  'بني ملال': 'Beni Mellal', 'خريبكة': 'Khouribga', 'سطات': 'Settat', 'الناظور': 'Nador', 'الحسيمة': 'Al Hoceima',
+  'تارودانت': 'Taroudant', 'تيزنيت': 'Tiznit', 'العيون': 'Laayoune', 'الداخلة': 'Dakhla', 'كلميم': 'Guelmim', 'ورزازات': 'Ouarzazate',
+  'الراشيدية': 'Errachidia', 'برشيد': 'Berrechid', 'المحمدية': 'Mohammedia', 'تازة': 'Taza', 'الصويرة': 'Essaouira',
+  'خنيفرة': 'Khenifra', 'العرائش': 'Larache', 'القصر الكبير': 'Ksar El Kebir', 'بركان': 'Berkane', 'الفقيه بن صالح': 'Fquih Ben Salah',
+  'سيدي قاسم': 'Sidi Kacem', 'سيدي سليمان': 'Sidi Slimane', 'الخميسات': 'Khemisset', 'تاونات': 'Taounate', 'شفشاون': 'Chefchaouen',
+  'وزان': 'Ouazzane', 'ازرو': 'Azrou', 'إفران': 'Ifrane', 'ميدلت': 'Midelt', 'زاكورة': 'Zagora', 'طانطان': 'Tan-Tan', 'بيوكرى': 'Biougra',
+  'اولاد تايمة': 'Ouled Teima', 'أولاد تايمة': 'Ouled Teima', 'الصخيرات': 'Skhirat', 'بنسليمان': 'Benslimane', 'اليوسفية': 'Youssoufia',
+  'قلعة السراغنة': 'El Kelaa Des Sraghna', 'الحاجب': 'El Hajeb', 'صفرو': 'Sefrou', 'جرسيف': 'Guercif', 'الفنيدق': 'Fnideq', 'المضيق': 'Mdiq'
+};
+function norm(v) {
+  return String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9؀-ۿ]/g, '');
+}
+// Returns the Ozon city name, or '' when not sure (then the cell is orange: choose it in the dropdown)
+function matchCity(input) {
+  const raw = String(input || '').trim();
+  if (!raw) return '';
+  if (/كازا|الدار البيضاء|البيضاء|casa/i.test(raw)) return '';   // Casablanca is split in districts at Ozon → choose by hand
+  const list = citiesList();
+  const want = [norm(raw)];
+  Object.keys(CITY_AR).forEach(a => { if (raw.indexOf(a) >= 0) want.unshift(norm(CITY_AR[a])); });
+  for (const w of want) {
+    const exact = list.find(c => norm(c[0]) === w);
+    if (exact) return exact[0];
+  }
+  for (const w of want) {
+    if (w.length < 4) continue;
+    const hits = list.filter(c => norm(c[0]).indexOf(w) === 0);
+    if (hits.length === 1) return hits[0][0];
+  }
+  return '';
+}
+
+// ----- sending -----
+// Installed by setupOzon(): runs when someone changes a cell
+function onStatutEdit(e) {
+  const r = e && e.range;
+  if (!r || r.getSheet().getName() !== SHEET || r.getColumn() > 2 || r.getLastColumn() < 2 || r.getRow() < 2) return;
+  const sh = r.getSheet();
+  for (let row = r.getRow(); row <= r.getLastRow(); row++) {
+    if (sh.getRange(row, 2).getValue() === 'Confirmer' && !String(sh.getRange(row, OZ_RES).getValue()).match(/^✅/)) sendOzon(sh, row);
+  }
+}
+function findKey(o, key) {
+  if (!o || typeof o !== 'object') return undefined;
+  if (key in o) return o[key];
+  for (const k in o) { const v = findKey(o[k], key); if (v !== undefined) return v; }
+  return undefined;
+}
+function sendOzon(sh, row) {
+  const pr = PropertiesService.getScriptProperties();
+  const id = pr.getProperty('OZON_ID'), key = pr.getProperty('OZON_KEY');
+  const out = sh.getRange(row, OZ_RES);
+  if (!id || !key) { out.setValue('❌ clé Ozon manquante'); return; }
+  const v = sh.getRange(row, 1, 1, OZ_NOTE).getDisplayValues()[0];
+  const cityName = v[OZ_CITY - 1];
+  const city = citiesList().find(c => c[0] === cityName);
+  if (!city) { out.setValue('❌ choisir la Ville Ozon (colonne M)'); sh.getRange(row, OZ_CITY).setBackground('#ffe7c2'); return; }
+  let note = v[OZ_NOTE - 1];
+  if (!note) {   // old orders: build it from the product + quantity + price
+    const slug = (String(sh.getRange(row, 3).getFormula()).match(/\/([a-z0-9-]+)\.jpg/) || [])[1] || '';
+    note = makeNote(slug, v[3], Number(v[9]) || 1, v[10], []);
+    sh.getRange(row, OZ_NOTE).setValue(note);
+  }
+  const form = {
+    'parcel-receiver': v[4], 'parcel-phone': String(v[5]).replace(/[^\d+]/g, ''), 'parcel-city': String(city[1]),
+    'parcel-address': v[7] || v[6], 'parcel-price': String(Number(v[10]) || 0), 'parcel-note': note, 'parcel-nature': note.split(' – ')[0],
+    'parcel-stock': pr.getProperty('OZON_STOCK') || '0', 'parcel-open': pr.getProperty('OZON_OPEN') || '1',
+    'parcel-fragile': '0', 'parcel-replace': '0'
+  };
+  const res = UrlFetchApp.fetch(OZ_BASE + '/customers/' + encodeURIComponent(id) + '/' + encodeURIComponent(key) + '/add-parcel',
+    { method: 'post', payload: form, muteHttpExceptions: true });
+  const txt = res.getContentText();
+  let j = {}; try { j = JSON.parse(txt); } catch (err) {}
+  const tracking = findKey(j, 'TRACKING-NUMBER');
+  if (res.getResponseCode() === 200 && tracking) {
+    out.setValue('✅ ' + tracking).setBackground('#d9f2d9');
+  } else {
+    out.setValue('❌ ' + (findKey(j, 'MESSAGE') || txt).toString().slice(0, 150)).setBackground('#f8d4d4');
+  }
+}
+// Run from the editor to check your key without creating a parcel
+function testOzon() {
+  const pr = PropertiesService.getScriptProperties();
+  const r = UrlFetchApp.fetch(OZ_BASE + '/customers/' + pr.getProperty('OZON_ID') + '/' + pr.getProperty('OZON_KEY') + '/tracking',
+    { method: 'post', payload: { 'tracking-number': 'TEST' }, muteHttpExceptions: true });
+  console.log(r.getResponseCode() + ' ' + r.getContentText().slice(0, 300));
+  console.log('Agadir → ' + matchCity('اكادير') + ' | tiznit → ' + matchCity('tiznit') + ' | فاس → ' + matchCity('فاس'));
 }
