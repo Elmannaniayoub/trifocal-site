@@ -4,22 +4,22 @@ SCRIPT = "https://script.google.com/macros/s/AKfycbyZqEClmS7FjhlY4qy6xOH4J3c1-Zd
 
 M = [
  dict(slug='clip-chat-noir', k='nuit', ar='نظارة + كليب ديال الشمس – كات آي كحلة', fr='Lunettes 2en1 Clip Solaire Polarisé – Cat-Eye Noir',
-      short='كات آي كحلة', root='--ink:#2a2428;--deep:#1b1719;--acc:#d4a5b5;--acc2:#9e5f77;--accL:#f2d3dd;--tint:#fbf2f5;--line:#eedde3;--field:#fdf9fa;--muted:#7a6870;--btn:linear-gradient(90deg,#2a2428,#646063 50%,#b9839a);--btnsh:rgba(42,36,40,.35);--sh:rgba(42,36,40,.12);--petals:#f2c9d6,#d4a5b5,#efe3e7,#9e8890,#e8b4c4',
+      short='كات آي كحلة', root='--ink:#2a2428;--deep:#1b1719;--acc:#d4a5b5;--acc2:#9e5f77;--accL:#f2d3dd;--tint:#fbf2f5;--line:#eedde3;--field:#fdf9fa;--muted:#7a6870;--btn:linear-gradient(90deg,#2a2428,#646063 50%,#b9839a);--btnsh:rgba(42,36,40,.35);--sh:rgba(42,36,40,.12);--x:#f2c9d6,#d4a5b5,#efe3e7,#9e8890,#e8b4c4',
       f1=('كليب كات آي كحل','كليب ديال الشمس بشكل عين القطة، كحل لامع، كيعطيك ستيل راقي فثانية.'),
       f2=('نظارة خفيفة و رقيقة','إطار رقيق و خفيف على الوجه، كتلبسيه النهار كامل بلا ما تحسي بيه.'),
       clip='كات آي كحل، عدسات رمادية متدرجة', frame='إطار رقيق كحل'),
  dict(slug='clip-mauve', k='lilac', ar='نظارة + كليب ديال الشمس – موف', fr='Lunettes 2en1 Clip Solaire Polarisé – Mauve',
-      short='موف', root='--ink:#4e3a4c;--deep:#2a1f29;--acc:#b98bb3;--acc2:#8a5d86;--accL:#ecd6ea;--tint:#faf2f9;--line:#eadbe8;--field:#fdf9fd;--muted:#7d6a7a;--btn:linear-gradient(90deg,#6e5866,#8f6c8b 55%,#a87ca2);--btnsh:rgba(110,88,102,.35);--sh:rgba(110,88,102,.14);--petals:#e9cde6,#cfa8cb,#f5e6f3,#b98bb3,#f2c6d3',
+      short='موف', root='--ink:#4e3a4c;--deep:#2a1f29;--acc:#b98bb3;--acc2:#8a5d86;--accL:#ecd6ea;--tint:#faf2f9;--line:#eadbe8;--field:#fdf9fd;--muted:#7d6a7a;--btn:linear-gradient(90deg,#6e5866,#8f6c8b 55%,#a87ca2);--btnsh:rgba(110,88,102,.35);--sh:rgba(110,88,102,.14);--x:#e9cde6,#cfa8cb,#f5e6f3,#b98bb3,#f2c6d3',
       f1=('لون موف ناعم','إطار شفاف بلون موف، رقيق و أنثوي، كيمشي مع كل لبسة.'),
       f2=('كليب موف متدرج','كليب ديال الشمس بعدسات موف متدرجة، أنيق فالزنقة و فالبحر.'),
       clip='موف متدرج', frame='إطار موف شفاف'),
  dict(slug='clip-marron', k='brown', ar='نظارة + كليب ديال الشمس – قهوي', fr='Lunettes 2en1 Clip Solaire Polarisé – Marron',
-      short='قهوي', root='--ink:#4a2e22;--deep:#26170f;--acc:#c4967a;--acc2:#9a6446;--accL:#f1d9c8;--tint:#fcf3ec;--line:#efdfd3;--field:#fffaf6;--muted:#84695b;--btn:linear-gradient(90deg,#57321d,#8c5f43 55%,#a87a5c);--btnsh:rgba(87,50,29,.35);--sh:rgba(87,50,29,.14);--petals:#f1d1c3,#d9a98f,#f7e6dc,#c4967a,#ecc0b8',
+      short='قهوي', root='--ink:#4a2e22;--deep:#26170f;--acc:#c4967a;--acc2:#9a6446;--accL:#f1d9c8;--tint:#fcf3ec;--line:#efdfd3;--field:#fffaf6;--muted:#84695b;--btn:linear-gradient(90deg,#57321d,#8c5f43 55%,#a87a5c);--btnsh:rgba(87,50,29,.35);--sh:rgba(87,50,29,.14);--x:#f1d1c3,#d9a98f,#f7e6dc,#c4967a,#ecc0b8',
       f1=('قهوي متدرج','إطار قهوي كيتدرج للشفاف، لون دافي كيليق لكل بشرة.'),
       f2=('كليب قهوي متدرج','كليب ديال الشمس بعدسات قهوية متدرجة، كيعطي لوك ناعم و راقي.'),
       clip='قهوي متدرج', frame='إطار قهوي متدرج للشفاف'),
  dict(slug='clip-rose', k='rose', ar='نظارة + كليب ديال الشمس – شوكولا', fr='Lunettes 2en1 Clip Solaire Polarisé – Choco',
-      short='شوكولا', root='--ink:#5a3a37;--deep:#2e1d1c;--acc:#c98b93;--acc2:#a55f6b;--accL:#f6d5d8;--tint:#fdf1f1;--line:#f0dcdc;--field:#fffafa;--muted:#8a6b67;--btn:linear-gradient(90deg,#88615b,#a8707a 55%,#c08690);--btnsh:rgba(136,97,91,.35);--sh:rgba(136,97,91,.14);--petals:#f3c6cb,#e8a8b0,#c98b93,#fbe3e5,#d3b8ad',
+      short='شوكولا', root='--ink:#5a3a37;--deep:#2e1d1c;--acc:#c98b93;--acc2:#a55f6b;--accL:#f6d5d8;--tint:#fdf1f1;--line:#f0dcdc;--field:#fffafa;--muted:#8a6b67;--btn:linear-gradient(90deg,#88615b,#a8707a 55%,#c08690);--btnsh:rgba(136,97,91,.35);--sh:rgba(136,97,91,.14);--x:#f3c6cb,#e8a8b0,#c98b93,#fbe3e5,#d3b8ad',
       f1=('لون شوكولا','كليب بلون الشوكولا متدرج، لون دافي و أنثوي كيمشي مع كل لبسة.'),
       f2=('إطار رقيق بلون روز','نظارة رقيقة و خفيفة على الوجه، كتلبسيها النهار كامل.'),
       clip='شوكولا متدرج', frame='إطار رقيق بلون روز'),
@@ -36,11 +36,6 @@ T = r'''<!DOCTYPE html>
 :root{{{root}}}
 html,body{{margin:0;padding:0;background:var(--tint);overflow-x:hidden}}html{{scroll-behavior:smooth}}
 .wrap{{position:relative;z-index:2;max-width:520px;margin:0 auto}}
-.petals{{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}}
-.petals span{{position:absolute;top:-60px;display:block;animation:fall linear infinite;will-change:transform}}
-.petals svg{{display:block;animation:sway ease-in-out infinite alternate}}
-@keyframes fall{{to{{transform:translateY(115vh)}}}}
-@keyframes sway{{from{{transform:translateX(-22px) rotate(-30deg)}}to{{transform:translateX(22px) rotate(40deg)}}}}
 .more{{text-align:center;font-family:Cairo,Tahoma,sans-serif;color:var(--muted);font-weight:800;font-size:15px;padding:6px 0 0}}
 .tf-pk{{box-sizing:border-box;direction:rtl;text-align:right;font-family:"Cairo",Tahoma,sans-serif;color:var(--deep);background:linear-gradient(180deg,var(--tint),var(--accL));padding:26px 14px 34px}}
 .tf-pk *{{box-sizing:border-box;margin:0}}
@@ -109,10 +104,11 @@ html,body{{margin:0;padding:0;background:var(--tint);overflow-x:hidden}}html{{sc
 .rs tr:last-child td{{border-bottom:0}}
 .rs small{{display:block;color:var(--muted);font-weight:400;font-size:13px}}
 .rs .dm{{border-radius:18px;overflow:hidden}}
+.rs .vid{{max-width:380px;margin:0 auto;background:#000}}.rs .vid video{{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}}
 .rs .wa{{text-align:center;margin-top:22px;font-weight:800;color:var(--ink)}}.rs .wa a{{color:var(--acc2);direction:ltr;unicode-bidi:isolate}}
 </style>
 <script src="../t.js"></script>
-</head><body data-page="product" data-value="199"><div class="petals" id="petals"></div><div class="wrap">
+</head><body data-page="product" data-value="199"><div class="wrap">
 <div class="tf-pk" id="order">
 <form action="{script}" method="POST" accept-charset="UTF-8">
 <input type="hidden" name="المنتج" value="{ar}">
@@ -193,23 +189,13 @@ html,body{{margin:0;padding:0;background:var(--tint);overflow-x:hidden}}html{{sc
 <tr><td>التوصيل</td><td>فابور لجميع المدن</td></tr>
 <tr><td>الخلاص</td><td>عند الاستلام، من بعد التجربة</td></tr>
 </table></div>
+<div class="sp"></div>
+<div class="h"><h2>شوفيها ف الفيديو 🎥</h2><p>فيديو حقيقي ديال النظارة و الكليب، بلا تعديل.</p></div>
+<div class="pic vid"><video src="../img/{slug}/real1.mp4" poster="../img/{slug}/real1-poster.jpg" autoplay muted loop playsinline controls preload="metadata"></video></div>
 <p class="wa">عندك سؤال؟ واتساب: <a href="https://wa.me/212697954815">06 97 95 48 15</a></p>
 </div></div>
 </div>
 <script>
-(function(){{
-  var box=document.getElementById('petals'), cols=(getComputedStyle(document.documentElement).getPropertyValue('--petals')||'#f2c9d6').split(',').map(function(x){{return x.trim()}});
-  var n=window.innerWidth<600?10:16;
-  for(var i=0;i<n;i++){{
-    var s=document.createElement('span'), size=14+Math.random()*14, c=cols[i%cols.length];
-    s.style.left=(Math.random()*100)+'vw';
-    s.style.animationDuration=(10+Math.random()*9)+'s';
-    s.style.animationDelay=(-Math.random()*18)+'s';
-    s.style.opacity=(.5+Math.random()*.35).toFixed(2);
-    s.innerHTML='<svg width="'+size+'" height="'+size+'" viewBox="0 0 30 30" style="animation-duration:'+(2+Math.random()*2.5).toFixed(1)+'s"><path d="M15 2C22 6 28 13 24 22C21 28 9 28 6 22C2 13 8 6 15 2Z" fill="'+c+'"/></svg>';
-    box.appendChild(s);
-  }}
-}})();
 (function(){{
   var btn=document.getElementById('btn');
   function upd(){{ btn.textContent='اطلبي دابا – '+(document.getElementById('q2').checked?370:199)+' درهم'; }}

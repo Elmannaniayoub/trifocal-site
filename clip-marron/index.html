@@ -6,14 +6,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=El+Messiri:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#4a2e22;--deep:#26170f;--acc:#c4967a;--acc2:#9a6446;--accL:#f1d9c8;--tint:#fcf3ec;--line:#efdfd3;--field:#fffaf6;--muted:#84695b;--btn:linear-gradient(90deg,#57321d,#8c5f43 55%,#a87a5c);--btnsh:rgba(87,50,29,.35);--sh:rgba(87,50,29,.14);--petals:#f1d1c3,#d9a98f,#f7e6dc,#c4967a,#ecc0b8}
+:root{--ink:#4a2e22;--deep:#26170f;--acc:#c4967a;--acc2:#9a6446;--accL:#f1d9c8;--tint:#fcf3ec;--line:#efdfd3;--field:#fffaf6;--muted:#84695b;--btn:linear-gradient(90deg,#57321d,#8c5f43 55%,#a87a5c);--btnsh:rgba(87,50,29,.35);--sh:rgba(87,50,29,.14);--x:#f1d1c3,#d9a98f,#f7e6dc,#c4967a,#ecc0b8}
 html,body{margin:0;padding:0;background:var(--tint);overflow-x:hidden}html{scroll-behavior:smooth}
 .wrap{position:relative;z-index:2;max-width:520px;margin:0 auto}
-.petals{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
-.petals span{position:absolute;top:-60px;display:block;animation:fall linear infinite;will-change:transform}
-.petals svg{display:block;animation:sway ease-in-out infinite alternate}
-@keyframes fall{to{transform:translateY(115vh)}}
-@keyframes sway{from{transform:translateX(-22px) rotate(-30deg)}to{transform:translateX(22px) rotate(40deg)}}
 .more{text-align:center;font-family:Cairo,Tahoma,sans-serif;color:var(--muted);font-weight:800;font-size:15px;padding:6px 0 0}
 .tf-pk{box-sizing:border-box;direction:rtl;text-align:right;font-family:"Cairo",Tahoma,sans-serif;color:var(--deep);background:linear-gradient(180deg,var(--tint),var(--accL));padding:26px 14px 34px}
 .tf-pk *{box-sizing:border-box;margin:0}
@@ -82,10 +77,11 @@ html,body{margin:0;padding:0;background:var(--tint);overflow-x:hidden}html{scrol
 .rs tr:last-child td{border-bottom:0}
 .rs small{display:block;color:var(--muted);font-weight:400;font-size:13px}
 .rs .dm{border-radius:18px;overflow:hidden}
+.rs .vid{max-width:380px;margin:0 auto;background:#000}.rs .vid video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
 .rs .wa{text-align:center;margin-top:22px;font-weight:800;color:var(--ink)}.rs .wa a{color:var(--acc2);direction:ltr;unicode-bidi:isolate}
 </style>
 <script src="../t.js"></script>
-</head><body data-page="product" data-value="199"><div class="petals" id="petals"></div><div class="wrap">
+</head><body data-page="product" data-value="199"><div class="wrap">
 <div class="tf-pk" id="order">
 <form action="https://script.google.com/macros/s/AKfycbyZqEClmS7FjhlY4qy6xOH4J3c1-ZdD7uYYAQ2Y-Swn9dBIeH88DzP36v_nhFP2EzfGtg/exec" method="POST" accept-charset="UTF-8">
 <input type="hidden" name="المنتج" value="نظارة + كليب ديال الشمس – قهوي">
@@ -166,23 +162,13 @@ html,body{margin:0;padding:0;background:var(--tint);overflow-x:hidden}html{scrol
 <tr><td>التوصيل</td><td>فابور لجميع المدن</td></tr>
 <tr><td>الخلاص</td><td>عند الاستلام، من بعد التجربة</td></tr>
 </table></div>
+<div class="sp"></div>
+<div class="h"><h2>شوفيها ف الفيديو 🎥</h2><p>فيديو حقيقي ديال النظارة و الكليب، بلا تعديل.</p></div>
+<div class="pic vid"><video src="../img/clip-marron/real1.mp4" poster="../img/clip-marron/real1-poster.jpg" autoplay muted loop playsinline controls preload="metadata"></video></div>
 <p class="wa">عندك سؤال؟ واتساب: <a href="https://wa.me/212697954815">06 97 95 48 15</a></p>
 </div></div>
 </div>
 <script>
-(function(){
-  var box=document.getElementById('petals'), cols=(getComputedStyle(document.documentElement).getPropertyValue('--petals')||'#f2c9d6').split(',').map(function(x){return x.trim()});
-  var n=window.innerWidth<600?10:16;
-  for(var i=0;i<n;i++){
-    var s=document.createElement('span'), size=14+Math.random()*14, c=cols[i%cols.length];
-    s.style.left=(Math.random()*100)+'vw';
-    s.style.animationDuration=(10+Math.random()*9)+'s';
-    s.style.animationDelay=(-Math.random()*18)+'s';
-    s.style.opacity=(.5+Math.random()*.35).toFixed(2);
-    s.innerHTML='<svg width="'+size+'" height="'+size+'" viewBox="0 0 30 30" style="animation-duration:'+(2+Math.random()*2.5).toFixed(1)+'s"><path d="M15 2C22 6 28 13 24 22C21 28 9 28 6 22C2 13 8 6 15 2Z" fill="'+c+'"/></svg>';
-    box.appendChild(s);
-  }
-})();
 (function(){
   var btn=document.getElementById('btn');
   function upd(){ btn.textContent='اطلبي دابا – '+(document.getElementById('q2').checked?370:199)+' درهم'; }
