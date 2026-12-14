@@ -119,7 +119,7 @@ html,body{{margin:0;padding:0;background:var(--tint);overflow-x:hidden}}html{{sc
 <input type="radio" class="tf-rd" id="q1" name="الكمية" value="نظارة وحدة - 199 درهم" checked>
 <input type="radio" class="tf-rd" id="q2" name="الكمية" value="جوج نظارات - 370 درهم">
 <div class="tf-fw">
-<div class="tf-pic"><img src="../img/c2/hero_{k}.jpg" alt="{ar}"><div class="tf-pr"><b>199 درهم</b><small>جربيها قبل ما تخلصيها</small></div><div class="tf-tags"><span>☀️ Polarisé</span><span>🔵 ضد الضو الزرق</span><span>🕶️ نظارة + كليب</span></div></div>
+<div class="tf-pic"><img src="../img/c2/{main}" alt="{ar}"><div class="tf-pr"><b>199 درهم</b><small>جربيها قبل ما تخلصيها</small></div><div class="tf-tags"><span>☀️ Polarisé</span><span>🔵 ضد الضو الزرق</span><span>🕶️ نظارة + كليب</span></div></div>
 <div class="tf-hint">شحال من نظارة بغيتي؟ 👇</div>
 <div class="tf-qs">
 <label for="q1" class="tf-q tf-l1"><b>نظارة وحدة</b><strong>199</strong><span>درهم</span></label>
@@ -190,6 +190,16 @@ html,body{{margin:0;padding:0;background:var(--tint);overflow-x:hidden}}html{{sc
 <tr><td>الخلاص</td><td>عند الاستلام، من بعد التجربة</td></tr>
 </table></div>
 <div class="sp"></div>
+<div class="h"><h2>القياسات 📏</h2><p>قارني مع نظارة عندك باش تعرفي واش جات على قدك.</p></div>
+<div class="glass box"><div class="dm" style="background:#fff"><img src="../img/c2/{simg}" alt="قياسات النظارة"></div>
+<table>
+<tr><td>العرض الكامل</td><td>{sw} ملم</td></tr>
+<tr><td>العلو ديال العدسة</td><td>{sh_} ملم</td></tr>
+<tr><td>العرض ديال العدسة</td><td>{sl} ملم</td></tr>
+<tr><td>بين العدستين</td><td>{sb} ملم</td></tr>
+<tr><td>الذراع</td><td>{sa} ملم</td></tr>
+</table></div>
+<div class="sp"></div>
 <div class="h"><h2>شوفيها ف الفيديو 🎥</h2><p>فيديو حقيقي ديال النظارة و الكليب، بلا تعديل.</p></div>
 <div class="pic vid"><video src="../img/{slug}/real1.mp4" poster="../img/{slug}/real1-poster.jpg" autoplay muted loop playsinline controls preload="metadata"></video></div>
 <p class="wa">عندك سؤال؟ واتساب: <a href="https://wa.me/212697954815">06 97 95 48 15</a></p>
@@ -205,7 +215,10 @@ html,body{{margin:0;padding:0;background:var(--tint);overflow-x:hidden}}html{{sc
 </body></html>
 '''
 
+SIZES = {'nuit': ('size_nuit.jpg', 132, 51, 54, 18, 142), 'rose': ('size_rose.jpg', 140, 47, 53, 18, 140), 'lilac': ('size_acetate.jpg', 137, 51, 54, 17, 141), 'brown': ('size_acetate.jpg', 137, 51, 54, 17, 141)}
 for m in M:
+    m['simg'],m['sw'],m['sh_'],m['sl'],m['sb'],m['sa'] = SIZES[m['k']]
+    m.setdefault('main', {'lilac':'real_lilac.jpg','brown':'real_brown.jpg'}.get(m['k'], 'hero_'+m['k']+'.jpg'))
     html = T.format(script=SCRIPT, f1t=m['f1'][0], f1p=m['f1'][1], f2t=m['f2'][0], f2p=m['f2'][1], **m)
     if m['k']=='nuit':  # best photo first: full glasses on bright marble
         html=html.replace('hero_nuit.jpg','@@').replace('h_nuit_3.jpg','hero_nuit.jpg').replace('@@','h_nuit_3.jpg')
