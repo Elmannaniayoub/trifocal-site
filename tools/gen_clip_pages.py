@@ -243,7 +243,7 @@ ROOTS = {'nuit': '--ink:#2a2428;--deep:#1b1719;--lens:linear-gradient(160deg,#2a
 for m in M:
     m['root'] = ROOTS[m['k']]
     m['simg'],m['sw'],m['sh_'],m['sl'],m['sb'],m['sa'] = SIZES.get(m['k'],('',0,0,0,0,0))
-    m.setdefault('main', {'lilac':'real_lilac.jpg','brown':'real_brown.jpg'}.get(m['k'], 'hero_'+m['k']+'.jpg'))
+    m.setdefault('main', {'lilac':'real_lilac.jpg','brown':'real_brown.jpg','nuit':'real_nuit.jpg'}.get(m['k'], 'hero_'+m['k']+'.jpg'))
     html = T.format(script=SCRIPT, f1t=m['f1'][0], f1p=m['f1'][1], f2t=m['f2'][0], f2p=m['f2'][1], **m)
     if m['k']=='nuit':  # best photo first: full glasses on bright marble
         html=html.replace('hero_nuit.jpg','@@').replace('h_nuit_3.jpg','hero_nuit.jpg').replace('@@','h_nuit_3.jpg')
