@@ -205,7 +205,7 @@ const NOTES = {
   'snow-cateye': 'نظارة كات آي + كليب شمس', 'clip-rose': 'نظارة + كليب شمس شوكولا', 'clip-noir': 'نظارة + كليب شمس كحلة',
   'clip-dore': 'نظارة + كليب شمس ذهبية', 'clip-chat-noir': 'نظارة كات آي + كليب شمس كحلة', 'clip-mauve': 'نظارة + كليب شمس موف',
   'clip-marron': 'نظارة + كليب شمس قهوية',
-  'gold-diver-watch': 'ساعة ذهبية بالظهر الشفاف', 'triangle-watch': 'ساعة المثلث', 'orange-sport-watch': 'ساعة رياضية كحلة و ليمونية',
+  'gold-diver-watch': 'ساعة Comudur', 'triangle-watch': 'ساعة المثلث', 'orange-sport-watch': 'ساعة رياضية كحلة و ليمونية',
   'five-dial-watch': 'ساعة الخمس واجهات', 'starry-watch': 'ساعة السما و النجوم', 'skeleton-red-watch': 'ساعة سكيليتون',
   'flower-watch': 'ساعة الوردة الذهبية', 'gold-chain-watch': 'ساعة السلاسل الذهبية', 'gold-cuff-watch': 'ساعة السوار الذهبي',
   'stones-white-watch': 'ساعة الأحجار الملونة', 'stones-red-watch': 'ساعة الأحجار الملونة حزام حمر', 'fensir-watch': 'ساعة FENSIR',
@@ -237,7 +237,7 @@ function citiesList() {
   const c = CacheService.getScriptCache(), k = 'oz_cities';
   const hit = c.get(k); if (hit) return JSON.parse(hit);
   const j = JSON.parse(UrlFetchApp.fetch(OZ_BASE + '/cities').getContentText());
-  const list = Object.keys(j.CITIES || {}).map(id => [j.CITIES[id].NAME, Number(j.CITIES[id].ID), j.CITIES[id]['DELIVERED-PRICE']]);
+  const list = Object.keys(j.CITIES || {}).map(id => [String(j.CITIES[id].NAME).trim(), Number(j.CITIES[id].ID), j.CITIES[id]['DELIVERED-PRICE']]);
   c.put(k, JSON.stringify(list), 21600);
   return list;
 }
@@ -259,17 +259,17 @@ function cityRule() {
            : SpreadsheetApp.newDataValidation().setAllowInvalid(true).requireTextIsEmail().build();
 }
 const CITY_AR = {
-  'اكادير': 'Agadir', 'أكادير': 'Agadir', 'انزكان': 'Inezgane', 'إنزكان': 'Inezgane', 'ايت ملول': 'Ait Melloul', 'أيت ملول': 'Ait Melloul',
+  'اكادير': 'Agadir', 'أكادير': 'Agadir', 'انزكان': 'Inzegane', 'إنزكان': 'Inzegane', 'ايت ملول': 'Ait Melloul', 'أيت ملول': 'Ait Melloul',
   'الدشيرة': 'Dcheira', 'الرباط': 'Rabat', 'مراكش': 'Marrakech', 'فاس': 'Fes', 'مكناس': 'Meknes', 'طنجة': 'Tanger', 'تطوان': 'Tetouan',
   'وجدة': 'Oujda', 'القنيطرة': 'Kenitra', 'سلا': 'Sale', 'تمارة': 'Temara', 'الجديدة': 'El Jadida', 'اسفي': 'Safi', 'آسفي': 'Safi',
   'بني ملال': 'Beni Mellal', 'خريبكة': 'Khouribga', 'سطات': 'Settat', 'الناظور': 'Nador', 'الحسيمة': 'Al Hoceima',
-  'تارودانت': 'Taroudant', 'تيزنيت': 'Tiznit', 'العيون': 'Laayoune', 'الداخلة': 'Dakhla', 'كلميم': 'Guelmim', 'ورزازات': 'Ouarzazate',
+  'تارودانت': 'Taroudant', 'تيزنيت': 'Tiznit', 'العيون': 'Laayoune', 'الداخلة': 'Dakhla', 'كلميم': 'Guelmim', 'ورزازات': 'Ouarzazat',
   'الراشيدية': 'Errachidia', 'برشيد': 'Berrechid', 'المحمدية': 'Mohammedia', 'تازة': 'Taza', 'الصويرة': 'Essaouira',
-  'خنيفرة': 'Khenifra', 'العرائش': 'Larache', 'القصر الكبير': 'Ksar El Kebir', 'بركان': 'Berkane', 'الفقيه بن صالح': 'Fquih Ben Salah',
-  'سيدي قاسم': 'Sidi Kacem', 'سيدي سليمان': 'Sidi Slimane', 'الخميسات': 'Khemisset', 'تاونات': 'Taounate', 'شفشاون': 'Chefchaouen',
-  'وزان': 'Ouazzane', 'ازرو': 'Azrou', 'إفران': 'Ifrane', 'ميدلت': 'Midelt', 'زاكورة': 'Zagora', 'طانطان': 'Tan-Tan', 'بيوكرى': 'Biougra',
-  'اولاد تايمة': 'Ouled Teima', 'أولاد تايمة': 'Ouled Teima', 'الصخيرات': 'Skhirat', 'بنسليمان': 'Benslimane', 'اليوسفية': 'Youssoufia',
-  'قلعة السراغنة': 'El Kelaa Des Sraghna', 'الحاجب': 'El Hajeb', 'صفرو': 'Sefrou', 'جرسيف': 'Guercif', 'الفنيدق': 'Fnideq', 'المضيق': 'Mdiq'
+  'خنيفرة': 'Khenifra', 'العرائش': 'Larache', 'القصر الكبير': 'Ksar El Kebir', 'بركان': 'Berkane', 'الفقيه بن صالح': 'fquih ben saleh',
+  'سيدي قاسم': 'Sidi Kacem', 'سيدي سليمان': 'SIDI SLIMAN', 'الخميسات': 'Khemisset', 'تاونات': 'Taounate', 'شفشاون': 'Chefchaouen',
+  'وزان': 'Ouazzane', 'ازرو': 'Azrou', 'إفران': 'IFRAN', 'ميدلت': 'Midelt', 'زاكورة': 'Zagora', 'طانطان': 'Tan-Tan', 'بيوكرى': 'Biougra',
+  'اولاد تايمة': 'Oulad Teima', 'أولاد تايمة': 'Oulad Teima', 'الصخيرات': 'Skhirat', 'بنسليمان': 'Benslimane', 'اليوسفية': 'Youssoufia',
+  'قلعة السراغنة': 'Kelâa des Sraghna', 'الحاجب': 'El Hajeb', 'صفرو': 'Sefrou', 'جرسيف': 'Guercif', 'الفنيدق': 'Fnideq', 'المضيق': 'Mdiq'
 };
 function norm(v) {
   return String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9؀-ۿ]/g, '');
@@ -283,7 +283,7 @@ function matchCity(input) {
   const want = [norm(raw)];
   Object.keys(CITY_AR).forEach(a => { if (raw.indexOf(a) >= 0) want.unshift(norm(CITY_AR[a])); });
   for (const w of want) {
-    const exact = list.find(c => norm(c[0]) === w);
+    const exact = list.find(c => norm(c[0]) === w) || list.find(c => norm(c[0]) === w + 'ville');
     if (exact) return exact[0];
   }
   for (const w of want) {
@@ -342,6 +342,27 @@ function sendOzon(sh, row) {
     out.setValue('❌ ' + (findKey(j, 'MESSAGE') || txt).toString().slice(0, 150)).setBackground('#f8d4d4');
   }
 }
+// Run once: fills «Ville Ozon» (M) and «Commentaire Ozon» (N) for all the orders already in the sheet (empty cells only)
+function fillOzonColumns() {
+  const sh = sheet(), last = sh.getLastRow();
+  if (last < 2) return;
+  const vals = sh.getRange(2, 1, last - 1, OZ_NOTE).getDisplayValues();
+  const forms = sh.getRange(2, 3, last - 1, 1).getFormulas();
+  const outM = [], outN = [];
+  vals.forEach((v, i) => {
+    let m = v[OZ_CITY - 1], n = v[OZ_NOTE - 1];
+    if (!m) m = matchCity(v[6]) || matchCity(v[7]);
+    if (!n && v[3]) {
+      const slug = (String(forms[i][0]).match(/\/([a-z0-9-]+)\.jpg/) || [])[1] || '';
+      n = makeNote(slug, v[3], Number(v[9]) || 1, v[10], []);
+    }
+    outM.push([m]); outN.push([n]);
+  });
+  sh.getRange(2, OZ_CITY, outM.length, 1).setValues(outM).setDataValidation(cityRule());
+  sh.getRange(2, OZ_NOTE, outN.length, 1).setValues(outN);
+  outM.forEach((r, i) => { if (!r[0]) sh.getRange(i + 2, OZ_CITY).setBackground('#ffe7c2'); });
+}
+
 // Run from the editor to check your key without creating a parcel
 function testOzon() {
   const pr = PropertiesService.getScriptProperties();
