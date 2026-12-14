@@ -25,6 +25,19 @@ M = [
       clip='شوكولا متدرج', frame='إطار رقيق بلون روز'),
 ]
 
+M += [
+ dict(slug='clip-noir', k='black', ar='نظارة + كليب ديال الشمس – كحل', fr='Lunettes 2en1 Clip Solaire Polarisé – Noir',
+      short='كحلة', root='--ink:#2b2b34;--deep:#1d1c23;--acc:#9d8bb5;--acc2:#6e5a8a;--accL:#d9cdea;--tint:#f4f0f9;--line:#e3dde9;--field:#faf8fc;--muted:#6f6b78;--btn:linear-gradient(90deg,#2b2b34,#686873 55%,#a796be);--btnsh:rgba(43,43,52,.35);--sh:rgba(43,43,52,.12)',
+      f1=('كحل متدرج للشفاف','إطار كحل لامع كيتدرج للشفاف، كلاسيك و كيمشي مع كلشي.'),
+      f2=('كليب كحل متدرج','كليب ديال الشمس بعدسات رمادية متدرجة، ستيل راقي فالزنقة.'),
+      clip='كحل، عدسات رمادية متدرجة', frame='إطار كحل متدرج للشفاف', main='real_black.jpg', vid='s02'),
+ dict(slug='clip-dore', k='metal', ar='نظارة + كليب ديال الشمس – ذهبي', fr='Lunettes 2en1 Clip Solaire Polarisé – Doré',
+      short='بإطار رقيق و لمسة ذهبية', root='--ink:#232229;--deep:#18171c;--acc:#c9a46a;--acc2:#a27a45;--accL:#ead2a4;--tint:#fbf5ea;--line:#eadfcd;--field:#fdfaf4;--muted:#75695c;--btn:linear-gradient(90deg,#232229,#566577 50%,#c9a46a);--btnsh:rgba(35,34,41,.35);--sh:rgba(35,34,41,.12)',
+      f1=('لمسة ذهبية','إطار رقيق و خفيف بذراعات بلمسة ذهبية، أنيق و راقي.'),
+      f2=('كليب كحل متدرج','كليب ديال الشمس بعدسات رمادية متدرجة، كيعطي لوك شيك فثانية.'),
+      clip='كحل، عدسات رمادية متدرجة', frame='إطار رقيق بذراعات ذهبية', main='real_metal.jpg', vid='s01'),
+]
+
 T = r'''<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -190,7 +203,7 @@ html,body{{margin:0;padding:0;background:var(--tint);overflow-x:hidden}}html{{sc
 <tr><td>الخلاص</td><td>عند الاستلام، من بعد التجربة</td></tr>
 </table></div>
 <div class="sp"></div>
-<div class="h"><h2>القياسات 📏</h2><p>قارني مع نظارة عندك باش تعرفي واش جات على قدك.</p></div>
+<!--SZ--><div class="h"><h2>القياسات 📏</h2><p>قارني مع نظارة عندك باش تعرفي واش جات على قدك.</p></div>
 <div class="glass box"><div class="dm" style="background:#fff"><img src="../img/c2/{simg}" alt="قياسات النظارة"></div>
 <table>
 <tr><td>العرض الكامل</td><td>{sw} ملم</td></tr>
@@ -199,7 +212,7 @@ html,body{{margin:0;padding:0;background:var(--tint);overflow-x:hidden}}html{{sc
 <tr><td>بين العدستين</td><td>{sb} ملم</td></tr>
 <tr><td>الذراع</td><td>{sa} ملم</td></tr>
 </table></div>
-<div class="sp"></div>
+<div class="sp"></div><!--/SZ-->
 <div class="h"><h2>شوفيها ف الفيديو 🎥</h2><p>فيديو حقيقي ديال النظارة و الكليب، بلا تعديل.</p></div>
 <div class="pic vid"><video src="../img/{slug}/real1.mp4" poster="../img/{slug}/real1-poster.jpg" autoplay muted loop playsinline controls preload="metadata"></video></div>
 <p class="wa">عندك سؤال؟ واتساب: <a href="https://wa.me/212697954815">06 97 95 48 15</a></p>
@@ -215,12 +228,14 @@ html,body{{margin:0;padding:0;background:var(--tint);overflow-x:hidden}}html{{sc
 </body></html>
 '''
 
-SIZES = {'nuit': ('size_nuit.jpg', 132, 51, 54, 18, 142), 'rose': ('size_rose.jpg', 140, 47, 53, 18, 140), 'lilac': ('size_acetate.jpg', 137, 51, 54, 17, 141), 'brown': ('size_acetate.jpg', 137, 51, 54, 17, 141)}
+SIZES = {'nuit': ('size_nuit.jpg', 132, 51, 54, 18, 142), 'rose': ('size_rose.jpg', 140, 47, 53, 18, 140), 'lilac': ('size_acetate.jpg', 137, 51, 54, 17, 141), 'brown': ('size_acetate.jpg', 137, 51, 54, 17, 141), 'black': ('size_black.jpg', 139, 53, 54, 18, 146)}
 for m in M:
-    m['simg'],m['sw'],m['sh_'],m['sl'],m['sb'],m['sa'] = SIZES[m['k']]
+    m['simg'],m['sw'],m['sh_'],m['sl'],m['sb'],m['sa'] = SIZES.get(m['k'],('',0,0,0,0,0))
     m.setdefault('main', {'lilac':'real_lilac.jpg','brown':'real_brown.jpg'}.get(m['k'], 'hero_'+m['k']+'.jpg'))
     html = T.format(script=SCRIPT, f1t=m['f1'][0], f1p=m['f1'][1], f2t=m['f2'][0], f2p=m['f2'][1], **m)
     if m['k']=='nuit':  # best photo first: full glasses on bright marble
         html=html.replace('hero_nuit.jpg','@@').replace('h_nuit_3.jpg','hero_nuit.jpg').replace('@@','h_nuit_3.jpg')
+    if not m['simg']:
+        import re as _re; html=_re.sub(r'<!--SZ-->.*?<!--/SZ-->','',html,flags=_re.S)
     open(f"{m['slug']}/index.html", 'w').write(html)
     print('wrote', m['slug'])
