@@ -42,6 +42,7 @@ T = r'''<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{ar} • Polarisé – 199 درهم – Trif-Ocal</title><meta name="description" content="{ar} • Polarisé • ضد الضو الزرق • 199 درهم، جوج ب 370 • التوصيل فابور • جربيها قبل ما تخلصي">
+<meta property="og:title" content="{ar} – Trif-Ocal"><meta property="og:image" content="https://trifocalstore.shop/img/p/{slug}.jpg"><meta property="og:url" content="https://trifocalstore.shop/{slug}/"><meta property="og:type" content="product">
 <link rel="icon" href="../img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=El+Messiri:wght@600;700&display=swap" rel="stylesheet">
