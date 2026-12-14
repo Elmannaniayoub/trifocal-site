@@ -67,6 +67,12 @@ function sheet() {
   return sh;
 }
 
+function lastOrderRow(sh) {
+  const a = sh.getRange(1, 1, sh.getMaxRows(), 1).getValues();
+  for (let i = a.length - 1; i >= 0; i--) if (String(a[i][0]).trim() !== '') return i + 1;
+  return 1;
+}
+
 function blockedIps() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let b = ss.getSheetByName(BLOCKED);
@@ -93,7 +99,7 @@ function doPost(e) {
     const phone = "'" + String(p['الهاتف'] || '').replace(/\s+/g, '');
     // same phone number already ordered in the last 12 hours → ignore this order (fake / repeated orders)
     const digits = String(p['الهاتف'] || '').replace(/\D/g, '').slice(-9);
-    const last = sh.getLastRow();
+    const last = lastOrderRow(sh);   // last row with a date in column A (the WhatsApp formulas fill the columns down to the bottom)
     // an extra item added on the thank-you page (-30% offer) is allowed even with the same phone
     if (digits && last > 1 && !p._upsell) {
       const from = Math.max(2, last - 300);
@@ -104,11 +110,11 @@ function doPost(e) {
       if (dup) return HtmlService.createHtmlOutput('<script>window.top.location.href="' + THANK_YOU + '";</script>');
     }
     const photo = prod[2] ? '=IMAGE("' + (/trifocal\.shop$/.test(p._site || '') ? IMG_NEW : IMG) + prod[2] + '.jpg")' : '';
-    sh.appendRow([
+    const row = last + 1;
+    sh.getRange(row, 1, 1, 12).setValues([[
       Utilities.formatDate(new Date(), 'Africa/Casablanca', 'yyyy-MM-dd HH:mm'), 'Nouveau', photo, prod[1],
       p['الاسم'] || '', phone, p['المدينة'] || '', p['العنوان'] || '', colors.join(' + '), n, price, ip
-    ]);
-    const row = sh.getLastRow();
+    ]]);
     sh.setRowHeight(row, 90);
     sh.getRange(row, 2).setDataValidation(statusRule());
     try { sendCapi(p, price); } catch (err) { console.log('CAPI error: ' + err); }
@@ -394,7 +400,7 @@ function sendOzon(sh, row) {
 }
 // Run once: fills «Ville Ozon» (M) and «Commentaire Ozon» (N) for all the orders already in the sheet (empty cells only)
 function fillOzonColumns() {
-  const sh = sheet(), last = sh.getLastRow();
+  const sh = sheet(), last = lastOrderRow(sh);
   if (last < 2) return;
   const vals = sh.getRange(2, 1, last - 1, OZ_NOTE).getDisplayValues();
   const forms = sh.getRange(2, 3, last - 1, 1).getFormulas();
