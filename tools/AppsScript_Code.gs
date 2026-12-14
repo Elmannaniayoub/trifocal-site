@@ -8,6 +8,8 @@ const IMG_NEW = 'https://raw.githubusercontent.com/Elmannaniayoub/trifocal-shop/
 const SHEET = 'Commandes';
 const HEAD = ['Date', 'Statut', 'Photo', 'Produit', 'Nom', 'Téléphone', 'Ville', 'Adresse', 'Couleurs / Quantité', 'Qté', 'Prix (DH)', 'IP'];
 const IP_COL = 12;          // column L, hidden
+const WA_COL = 13;          // column M: WhatsApp message sent or not
+const STATUTS = ['Nouveau', 'Confirmer', 'Annuler', 'Pas de réponse'];   // dropdown in column B
 const BLOCKED = 'Bloqués';  // tab: one IP per line in column A → orders from these IPs are ignored
 
 // Arabic product name on the site → French name + picture
@@ -57,6 +59,9 @@ function sheet() {
     sh.getRange(1, IP_COL).setValue('IP').setFontWeight('bold').setBackground('#3a1622').setFontColor('#ffffff');
     sh.hideColumns(IP_COL);
   }
+  if (sh.getRange(1, WA_COL).getValue() !== 'WhatsApp') {
+    sh.getRange(1, WA_COL).setValue('WhatsApp').setFontWeight('bold').setBackground('#3a1622').setFontColor('#ffffff');
+  }
   return sh;
 }
 
@@ -101,8 +106,14 @@ function doPost(e) {
       Utilities.formatDate(new Date(), 'Africa/Casablanca', 'yyyy-MM-dd HH:mm'), 'Nouveau', photo, prod[1],
       p['الاسم'] || '', phone, p['المدينة'] || '', p['العنوان'] || '', colors.join(' + '), n, price, ip
     ]);
-    sh.setRowHeight(sh.getLastRow(), 90);
+    const row = sh.getLastRow();
+    sh.setRowHeight(row, 90);
+    sh.getRange(row, 2).setDataValidation(statusRule());
     try { sendCapi(p, price); } catch (err) { console.log('CAPI error: ' + err); }
+    let wa = '';
+    try { wa = sendWhatsApp(p, price, prod[2] ? (/trifocal\.shop$/.test(p._site || '') ? IMG_NEW : IMG) + prod[2] + '.jpg' : ''); }
+    catch (err) { wa = '❌ ' + err; }
+    if (wa) sh.getRange(row, WA_COL).setValue(wa);
   }
   return HtmlService.createHtmlOutput('<script>window.top.location.href="' + THANK_YOU + '";</script>' +
     '<a href="' + THANK_YOU + '" target="_top">✅</a>');
@@ -153,4 +164,54 @@ function testCapi() {
   const r = UrlFetchApp.fetch('https://graph.facebook.com/v21.0/1630948614995098/events?access_token=' + encodeURIComponent(token), {
     method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true });
   console.log(r.getResponseCode() + ' ' + r.getContentText());
+}
+
+
+// ===== Statut dropdown =====
+function statusRule() {
+  return SpreadsheetApp.newDataValidation().requireValueInList(STATUTS, true).setAllowInvalid(true).build();
+}
+// Run once from the editor: puts the dropdown on all existing orders + colors (green / red / orange)
+function setupStatut() {
+  const sh = sheet();
+  const n = Math.max(sh.getMaxRows() - 1, 1);
+  const r = sh.getRange(2, 2, n, 1);
+  r.setDataValidation(statusRule());
+  const rules = sh.getConditionalFormatRules().filter(x => !x.getRanges().some(g => g.getColumn() === 2));
+  const c = (t, bg, fg) => SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(t).setBackground(bg).setFontColor(fg).setRanges([r]).build();
+  rules.push(c('Confirmer', '#d9f2d9', '#1e6b2a'), c('Annuler', '#f8d4d4', '#9b1c1c'), c('Pas de réponse', '#ffe7c2', '#8a5200'));
+  sh.setConditionalFormatRules(rules);
+}
+
+// ===== WhatsApp confirmation message (WhatsApp Cloud API) =====
+// Script Properties: WA_TOKEN (permanent token), WA_PHONE_ID (Phone number ID),
+// optional WA_TEMPLATE (default confirmation_commande) and WA_LANG (default ar).
+// The template must be approved by Meta: header = image, body = {{1}} product, {{2}} price, 3 quick-reply buttons.
+function sendWhatsApp(p, price, imageUrl) {
+  const pr = PropertiesService.getScriptProperties();
+  const token = pr.getProperty('WA_TOKEN'), phoneId = pr.getProperty('WA_PHONE_ID');
+  if (!token || !phoneId) return '';
+  const to = maPhone(p['الهاتف']);
+  if (!/^212[5-7]\d{8}$/.test(to)) return '❌ numéro invalide';
+  const comps = [];
+  if (imageUrl) comps.push({ type: 'header', parameters: [{ type: 'image', image: { link: imageUrl } }] });
+  comps.push({ type: 'body', parameters: [
+    { type: 'text', text: String(p['المنتج'] || p['produit'] || 'الطلب').slice(0, 60) },
+    { type: 'text', text: String(price || '') }
+  ]});
+  const body = { messaging_product: 'whatsapp', to: to, type: 'template',
+    template: { name: pr.getProperty('WA_TEMPLATE') || 'confirmation_commande',
+                language: { code: pr.getProperty('WA_LANG') || 'ar' }, components: comps } };
+  const r = UrlFetchApp.fetch('https://graph.facebook.com/v21.0/' + phoneId + '/messages', {
+    method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + token },
+    payload: JSON.stringify(body), muteHttpExceptions: true });
+  console.log('WA ' + r.getResponseCode() + ' ' + r.getContentText());
+  return r.getResponseCode() === 200 ? '✅ envoyé ' + Utilities.formatDate(new Date(), 'Africa/Casablanca', 'HH:mm')
+                                     : '❌ ' + r.getContentText().slice(0, 120);
+}
+
+// Run from the editor to test on your own number (Script Property WA_TEST_PHONE, e.g. 0644041756)
+function testWhatsApp() {
+  const ph = PropertiesService.getScriptProperties().getProperty('WA_TEST_PHONE');
+  console.log(sendWhatsApp({ 'الهاتف': ph, 'المنتج': 'نظارة + كليب ديال الشمس' }, 199, IMG + 'clip-dore.jpg'));
 }
