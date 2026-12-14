@@ -217,6 +217,56 @@ const NOTES = {
   'coussin-vague': 'مخدة الموجة'
 };
 
+const PROD_FR = {
+"Lunettes 2en1 Clip Solaire Polarisé – Noir": "clip-noir",
+"Lunettes 2en1 Clip Solaire Polarisé – Doré": "clip-dore",
+"Lunettes Soleil Star V": "v-sunglasses",
+"Cat-Eye Bicolore (7 couleurs)": "cateye-7",
+"Montre fleur dorée bracelet maille (BAOHE)": "flower-watch",
+"Montre pierres colorées tournantes (bracelet blanc)": "stones-white-watch",
+"Cat-Eye Classique (5 couleurs)": "cateye-5",
+"Bagues Papillons Dorées": "butterfly-rings",
+"Montre ciel étoilé (bracelet cuir bleu)": "starry-watch",
+"Montre squelette transparente (rouge)": "skeleton-red-watch",
+"Montre dorée fond transparent (COMUDIR, quartz)": "gold-diver-watch",
+"Bijou Main Feuilles Cristal": "crystal-chain",
+"Coussin sieste bureau": "coussin-sieste",
+"Lunettes 2en1 Clip Solaire Polarisé – Cat-Eye Noir": "clip-chat-noir",
+"Coussin assise avec dossier": "coussin-dos",
+"Montre dorée bracelet multi-chaînes (Jinshid)": "gold-chain-watch",
+"Oreiller cervical mémoire de forme": "oreiller-cou",
+"Montre vintage bracelet cuir": "vintage-watch",
+"Cat-Eye Neige 2-en-1 (clip solaire)": "snow-cateye",
+"Cat-Eye Anti-Lumière Bleue (4 couleurs)": "cateye-4",
+"Bijou Main Émeraude": "emerald-chain",
+"Parure champagne dorée (collier + boucles d'oreilles)": "champagne-set",
+"Montre 5 cadrans (noire et dorée)": "five-dial-watch",
+"Lunettes de lecture +1 homme anti lumière bleue": "reading-glasses",
+"Montre FENSIR strass (or rose et rouge)": "fensir-watch",
+"Parure violette avec couronne (couronne + collier + boucles d'oreilles)": "crown-set",
+"Lunettes Jour (polarisées photochromiques) + Nuit (jaunes)": "drive-day-night",
+"Montre pierres colorées tournantes (bracelet rouge)": "stones-red-watch",
+"Lunettes de soleil carrées noires polarisées": "square-black",
+"Lunettes 2en1 Clip Solaire Polarisé – Choco": "clip-rose",
+"Lunettes 2en1 Clip Solaire Polarisé – Mauve": "clip-mauve",
+"Sèche-cheveux mural": "sechoir-mural",
+"Montre sport prestige rouge et blanche": "sport-watch",
+"Parure émeraude verte et rose (collier + boucles d'oreilles)": "emerald-set",
+"Lunettes Aviateur 3en1 (monture + clip solaire + clip nuit jaune)": "aviator-3in1",
+"Parure rose (collier + boucles d'oreilles)": "pink-set",
+"Lunettes Soleil Carré Blanc": "white-square",
+"Bagues Feuilles Brillantes": "leaf-rings",
+"Montre sport noire et orange (KIMSDUN)": "orange-sport-watch",
+"Montre triangle noire et or rose (LIBOGER)": "triangle-watch",
+"Montre Perle SUNLIFEX": "pearl-watch",
+"Lunettes Papillon": "butterfly",
+"Montre bracelet jonc dorée à perle (SUNLIFEX)": "bangle-watch",
+"Lunettes 2en1 Clip Solaire Polarisé – Marron": "clip-marron",
+"Montre manchette dorée (cadran rectangle)": "gold-cuff-watch",
+"Lunettes 2en1 Clip Solaire Polarisé – Rose": "clip-rose",
+"Coussin ergonomique vague (8 positions)": "coussin-vague"
+};
+
 function notesMap() {
   const m = Object.assign({}, NOTES);
   const t = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NOTES_TAB);
@@ -321,7 +371,7 @@ function sendOzon(sh, row) {
   if (!city) { out.setValue('❌ choisir la Ville Ozon (colonne M)'); sh.getRange(row, OZ_CITY).setBackground('#ffe7c2'); return; }
   let note = v[OZ_NOTE - 1];
   if (!note) {   // old orders: build it from the product + quantity + price
-    const slug = (String(sh.getRange(row, 3).getFormula()).match(/\/([a-z0-9-]+)\.jpg/) || [])[1] || '';
+    const slug = (String(sh.getRange(row, 3).getFormula()).match(/\/([a-z0-9-]+)\.jpg/) || [])[1] || PROD_FR[v[3]] || '';
     note = makeNote(slug, v[3], Number(v[9]) || 1, v[10], []);
     sh.getRange(row, OZ_NOTE).setValue(note);
   }
@@ -353,7 +403,7 @@ function fillOzonColumns() {
     let m = v[OZ_CITY - 1], n = v[OZ_NOTE - 1];
     if (!m) m = matchCity(v[6]) || matchCity(v[7]);
     if (!n && v[3]) {
-      const slug = (String(forms[i][0]).match(/\/([a-z0-9-]+)\.jpg/) || [])[1] || '';
+      const slug = (String(forms[i][0]).match(/\/([a-z0-9-]+)\.jpg/) || [])[1] || PROD_FR[v[3]] || '';
       n = makeNote(slug, v[3], Number(v[9]) || 1, v[10], []);
     }
     outM.push([m]); outN.push([n]);
