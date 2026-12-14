@@ -9,7 +9,7 @@ const SHEET = 'Commandes';
 const HEAD = ['Date', 'Statut', 'Photo', 'Produit', 'Nom', 'Téléphone', 'Ville', 'Adresse', 'Couleurs / Quantité', 'Qté', 'Prix (DH)', 'IP'];
 const IP_COL = 12;          // column L, hidden
 const OZ_CITY = 13, OZ_NOTE = 14, OZ_RES = 15;   // M: Ville Ozon (dropdown), N: Commentaire pour le livreur, O: résultat Ozon
-const CITIES_TAB = 'Villes Ozon', NOTES_TAB = 'Commentaires';
+const CITIES_TAB = 'Villes Ozon', NOTES_TAB = 'Commentaires', CONF_TAB = 'Confirmées';
 const STATUTS = ['Nouveau', 'Confirmer', 'Annuler', 'Pas de réponse'];   // dropdown in column B
 const BLOCKED = 'Bloqués';  // tab: one IP per line in column A → orders from these IPs are ignored
 
@@ -355,7 +355,15 @@ function matchCity(input) {
 // Installed by setupOzon(): runs when someone changes a cell
 function onStatutEdit(e) {
   const r = e && e.range;
-  if (!r || r.getSheet().getName() !== SHEET || r.getColumn() > 2 || r.getLastColumn() < 2 || r.getRow() < 2) return;
+  if (!r) return;
+  // «Confirmées» tab: ticking the DONE box (B1) sends every order of the tab to Ozon
+  if (r.getSheet().getName() === CONF_TAB) {
+    if (r.getA1Notation() === 'B1' && r.getValue() === true) {
+      try { sendConfirmedTab(r.getSheet()); } finally { r.setValue(false); }
+    }
+    return;
+  }
+  if (r.getSheet().getName() !== SHEET || r.getColumn() > 2 || r.getLastColumn() < 2 || r.getRow() < 2) return;
   const sh = r.getSheet();
   for (let row = r.getRow(); row <= r.getLastRow(); row++) {
     const st = sh.getRange(row, 2).getValue(), res = String(sh.getRange(row, OZ_RES).getValue());
@@ -422,6 +430,52 @@ function fillOzonColumns() {
   sh.getRange(2, OZ_CITY, outM.length, 1).setValues(outM).setDataValidation(cityRule());
   sh.getRange(2, OZ_NOTE, outN.length, 1).setValues(outN);
   outM.forEach((r, i) => { if (!r[0]) sh.getRange(i + 2, OZ_CITY).setBackground('#ffe7c2'); });
+}
+
+// Sends one parcel to Ozon. Returns { ok, text } where text is «✅ TRACKING» or «❌ message»
+function postOzon(form) {
+  const pr = PropertiesService.getScriptProperties();
+  const id = pr.getProperty('OZON_ID'), key = pr.getProperty('OZON_KEY');
+  if (!id || !key) return { ok: false, text: '❌ clé Ozon manquante' };
+  form['parcel-stock'] = pr.getProperty('OZON_STOCK') || '0';
+  form['parcel-open'] = pr.getProperty('OZON_OPEN') || '1';
+  form['parcel-fragile'] = '0'; form['parcel-replace'] = '0';
+  const res = UrlFetchApp.fetch(OZ_BASE + '/customers/' + encodeURIComponent(id) + '/' + encodeURIComponent(key) + '/add-parcel',
+    { method: 'post', payload: form, muteHttpExceptions: true });
+  const txt = res.getContentText();
+  let j = {}; try { j = JSON.parse(txt); } catch (err) {}
+  const tracking = findKey(j, 'TRACKING-NUMBER');
+  if (res.getResponseCode() === 200 && tracking) return { ok: true, text: '✅ ' + tracking };
+  return { ok: false, text: '❌ ' + String(findKey(j, 'MESSAGE') || txt).slice(0, 150) };
+}
+
+// «Confirmées» tab: A Date | B Produit | C Nom | D Téléphone | E Ville | F Adresse | G Ville Ozon | H Commentaire | I Prix | J Ozon
+function sendConfirmedTab(sh) {
+  sh = sh || SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONF_TAB);
+  const last = sh.getLastRow();
+  if (last < 3) return;
+  const vals = sh.getRange(3, 1, last - 2, 10).getDisplayValues();
+  const cities = citiesList();
+  let sent = 0, errors = 0;
+  vals.forEach((v, i) => {
+    const row = i + 3;
+    if (!v[2] || /^✅/.test(v[9])) return;            // empty row or already sent
+    const out = sh.getRange(row, 10);
+    const city = cities.find(c => c[0] === v[6]);
+    const phone = String(v[3]).replace(/[^\d]/g, '');
+    const price = Number(String(v[8]).replace(/[^\d.]/g, ''));
+    const missing = [!city && 'ville Ozon', !v[7] && 'commentaire', !price && 'prix', !(v[5] || v[4]) && 'adresse', phone.length < 9 && 'téléphone'].filter(Boolean);
+    if (missing.length) { out.setValue('⚠️ compléter : ' + missing.join(', ')); errors++; return; }
+    const r = postOzon({
+      'parcel-receiver': v[2], 'parcel-phone': (phone.length === 9 ? '0' : '') + phone, 'parcel-city': String(city[1]),
+      'parcel-address': v[5] || v[4], 'parcel-price': String(price), 'parcel-note': v[7], 'parcel-nature': String(v[7]).split(' – ')[0]
+    });
+    out.setValue(r.text);
+    if (r.ok) sent++; else errors++;
+    SpreadsheetApp.flush();
+  });
+  sh.getRange('C1').setValue('Envoyé à Ozon : ' + sent + ' ✅   |   à corriger : ' + errors + ' ⚠️   (' +
+    Utilities.formatDate(new Date(), 'Africa/Casablanca', 'dd/MM HH:mm') + ')');
 }
 
 // Run from the editor to check your key without creating a parcel
