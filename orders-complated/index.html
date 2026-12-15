@@ -11,7 +11,8 @@
   var v = +(new URLSearchParams(location.search).get('v') || 0);
   if (v && !sessionStorage.getItem('px_done_' + location.search)) {
     sessionStorage.setItem('px_done_' + location.search, 1);
-    var go = function(){ if (window.fbq) fbq('track', 'Purchase', { currency: 'MAD', value: v }); };
+    var sl = new URLSearchParams(location.search).get('s') || '';
+    var go = function(){ if (window.fbq) fbq('track', 'Purchase', sl ? { currency: 'MAD', value: v, content_ids: [sl], content_type: 'product', content_name: sl } : { currency: 'MAD', value: v }); };
     if (window.fbq) go(); else document.addEventListener('DOMContentLoaded', go);
   }
 })();
@@ -131,7 +132,7 @@ p{font-size:19px;line-height:1.8;margin:0 0 6px;color:#5b3a44}
     d.set('المدينة', c.c || ''); d.set('العنوان', c.a || ''); d.set('العدد', 1); d.set('الثمن', v);
     d.set('_ip', window.__tfip || ''); d.set('_upsell', '1');
     if (!demo) { try { fetch(c.act, { method: 'POST', mode: 'no-cors', body: d, keepalive: true }); } catch (e) {} }
-    if (!demo && window.fbq) fbq('track', 'Purchase', { currency: 'MAD', value: v });
+    if (!demo && window.fbq) fbq('track', 'Purchase', { currency: 'MAD', value: v, content_ids: [x[0]], content_type: 'product', content_name: x[0] });
     if (!demo) added[x[0]] = 1; try { localStorage.setItem('tf_up_' + c.t, JSON.stringify(added)); } catch (e) {}
     setTimeout(function () { b.className = 'ok2'; b.textContent = '✅ تزادت مع الطلب'; }, 500);
   });
