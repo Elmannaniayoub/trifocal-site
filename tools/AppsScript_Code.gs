@@ -373,6 +373,13 @@ function onStatutEdit(e) {
       .setValue('⚠️ À supprimer sur Ozon : ' + res.replace(/^✅\s*/, '')).setBackground('#f8d4d4');
   }
 }
+// Ozon refuses very short addresses («Invalid address length»): add the client's city and the Ozon city
+function fullAddress(addr, cityClient, cityOzon) {
+  let a = String(addr || '').trim();
+  if (a.length < 15) a = [a, String(cityClient || '').trim(), String(cityOzon || '').trim()]
+    .filter((x, i, arr) => x && arr.indexOf(x) === i).join(' - ');
+  return a;
+}
 function findKey(o, key) {
   if (!o || typeof o !== 'object') return undefined;
   if (key in o) return o[key];
@@ -396,7 +403,7 @@ function sendOzon(sh, row) {
   }
   const form = {
     'parcel-receiver': v[4], 'parcel-phone': String(v[5]).replace(/[^\d+]/g, ''), 'parcel-city': String(city[1]),
-    'parcel-address': v[7] || v[6], 'parcel-price': String(Number(v[10]) || 0), 'parcel-note': note, 'parcel-nature': note.split(' – ')[0],
+    'parcel-address': fullAddress(v[7] || v[6], v[6], cityName), 'parcel-price': String(Number(v[10]) || 0), 'parcel-note': note, 'parcel-nature': note.split(' – ')[0],
     'parcel-stock': pr.getProperty('OZON_STOCK') || '0', 'parcel-open': pr.getProperty('OZON_OPEN') || '1',
     'parcel-fragile': '0', 'parcel-replace': '0'
   };
@@ -468,7 +475,7 @@ function sendConfirmedTab(sh) {
     if (missing.length) { out.setValue('⚠️ compléter : ' + missing.join(', ')); errors++; return; }
     const r = postOzon({
       'parcel-receiver': v[2], 'parcel-phone': (phone.length === 9 ? '0' : '') + phone, 'parcel-city': String(city[1]),
-      'parcel-address': v[5] || v[4], 'parcel-price': String(price), 'parcel-note': v[7], 'parcel-nature': String(v[7]).split(' – ')[0]
+      'parcel-address': fullAddress(v[5] || v[4], v[4], v[6]), 'parcel-price': String(price), 'parcel-note': v[7], 'parcel-nature': String(v[7]).split(' – ')[0]
     });
     out.setValue(r.text);
     if (r.ok) sent++; else errors++;
