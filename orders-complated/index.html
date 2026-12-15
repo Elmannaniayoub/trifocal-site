@@ -5,6 +5,18 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="../img/icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script>
+// Product category sent with every Purchase (content_category) -> one custom conversion per category in Meta
+var TF_CAT = {
+  'montres-homme': ['five-dial-watch','gold-diver-watch','orange-sport-watch','orange-diver-watch','skeleton-red-watch','sport-watch','vintage-watch'],
+  'montres-femme': ['pearl-watch','bangle-watch','flower-watch','gold-chain-watch','gold-cuff-watch','fensir-watch','stones-red-watch','stones-white-watch','starry-watch','triangle-watch'],
+  'parures': ['champagne-set','crown-set','emerald-set','pink-set'],
+  'bijoux-main': ['crystal-chain','emerald-chain','butterfly-rings','leaf-rings'],
+  'maison': ['coussin-dos','coussin-sieste','coussin-vague','oreiller-cou','sechoir-mural'],
+  'lunettes': ['aviator-3in1','butterfly','cateye-4','cateye-5','cateye-7','clip-chat-noir','clip-dore','clip-marron','clip-mauve','clip-noir','clip-rose','day-night','drive-day-night','reading-glasses','snow-cateye','square-black','v-sunglasses','white-square']
+};
+function tfCat(sl){ for (var k in TF_CAT) if (TF_CAT[k].indexOf(sl) >= 0) return k; return 'autre'; }
+</script>
 <script src="../t.js"></script>
 <script>
 (function(){
@@ -12,7 +24,7 @@
   if (v && !sessionStorage.getItem('px_done_' + location.search)) {
     sessionStorage.setItem('px_done_' + location.search, 1);
     var sl = new URLSearchParams(location.search).get('s') || '';
-    var go = function(){ if (window.fbq) fbq('track', 'Purchase', sl ? { currency: 'MAD', value: v, content_ids: [sl], content_type: 'product', content_name: sl } : { currency: 'MAD', value: v }); };
+    var go = function(){ if (window.fbq) fbq('track', 'Purchase', sl ? { currency: 'MAD', value: v, content_ids: [sl], content_type: 'product', content_name: sl, content_category: tfCat(sl) } : { currency: 'MAD', value: v }); };
     if (window.fbq) go(); else document.addEventListener('DOMContentLoaded', go);
   }
 })();
@@ -132,7 +144,7 @@ p{font-size:19px;line-height:1.8;margin:0 0 6px;color:#5b3a44}
     d.set('المدينة', c.c || ''); d.set('العنوان', c.a || ''); d.set('العدد', 1); d.set('الثمن', v);
     d.set('_ip', window.__tfip || ''); d.set('_upsell', '1');
     if (!demo) { try { fetch(c.act, { method: 'POST', mode: 'no-cors', body: d, keepalive: true }); } catch (e) {} }
-    if (!demo && window.fbq) fbq('track', 'Purchase', { currency: 'MAD', value: v, content_ids: [x[0]], content_type: 'product', content_name: x[0] });
+    if (!demo && window.fbq) fbq('track', 'Purchase', { currency: 'MAD', value: v, content_ids: [x[0]], content_type: 'product', content_name: x[0], content_category: tfCat(x[0]) });
     if (!demo) added[x[0]] = 1; try { localStorage.setItem('tf_up_' + c.t, JSON.stringify(added)); } catch (e) {}
     setTimeout(function () { b.className = 'ok2'; b.textContent = '✅ تزادت مع الطلب'; }, 500);
   });
