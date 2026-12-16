@@ -582,6 +582,19 @@ function fillBlacklist() {
     writeBl(sh.getRange(i + 2, BL_COL), seen[ph]);
     done++;
   }
+  // same in the «Confirmées» tab: column K, phone in D
+  const cf = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONF_TAB);
+  if (cf && cf.getLastRow() > 2) {
+    cf.getRange(2, 11).setValue('BLACK LISTE').setFontWeight('bold').setFontColor('#ffffff').setBackground('#3a1622');
+    const cv = cf.getRange(3, 1, cf.getLastRow() - 2, 11).getDisplayValues();
+    cv.forEach((v, i) => {
+      if (!v[3] || v[10]) return;
+      if (Date.now() - t0 > 330000) { left++; return; }
+      const ph = blPhone(v[3]);
+      if (!(ph in seen)) seen[ph] = blacklistCheck(ph);
+      writeBl(cf.getRange(i + 3, 11), seen[ph]); done++;
+    });
+  }
   console.log('Rempli : ' + done + (left ? ' | à continuer : ' + left + ' → relancez fillBlacklist' : ' | terminé ✅'));
 }
 
