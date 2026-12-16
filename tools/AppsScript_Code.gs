@@ -127,7 +127,6 @@ function doPost(e) {
       const ard = Object.keys(p).filter(k => k.indexOf('موديل') === 0).map(k => k.replace('موديل', '').trim());
       sh.getRange(row, OZ_NOTE).setValue(makeNote(prod[2], prod[0], n, price, ard));
     } catch (err) { console.log('Ozon prep error: ' + err); }
-    try { setBlacklist(sh, row, p['الهاتف']); } catch (err) { console.log('Black liste error: ' + err); }
   }
   return HtmlService.createHtmlOutput('<script>window.top.location.href="' + THANK_YOU + '";</script>' +
     '<a href="' + THANK_YOU + '" target="_top">✅</a>');
@@ -547,24 +546,8 @@ function blCount(j, ph) {
   return liv + '-' + ret;
 }
 
-// Ozon's «Ce numéro existe déjà. ( Livré : 2) ( Retourné : 1)» check of the new-parcel form.
-// It only checks (needs a served city, 73 = Beni Mellal; receiver «CHECK»), it does not create a parcel.
-function blAsk(ph) {
-  const form = { 'parcel-receiver': 'CHECK', 'parcel-phone': ph, 'parcel-city': '73', 'parcel-address': 'CHECK CHECK CHECK', 'parcel-price': '0' };
-  return UrlFetchApp.fetch(OZ_NEW + 'parcels/check-phone', { method: 'post', payload: form, muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + ozToken(), Accept: 'application/json' } });
-}
-
-// Returns «2-1», «0-0» (new client) or '' if Ozon did not answer
+// Returns «2-1», «0-0» or ''. Disabled: Ozon's check-phone CREATES a parcel, so it must never be used.
 function blacklistCheck(phone) {
-  const ph = blPhone(phone);
-  if (ph.length !== 10) return '';
-  let r = blAsk(ph);
-  if (r.getResponseCode() === 401) { CacheService.getScriptCache().remove('OZ_TOKEN'); r = blAsk(ph); }
-  const t = r.getContentText();
-  const l = t.match(/Livr[^\d"]{0,12}(\d+)/i), rt = t.match(/Retourn[^\d"]{0,12}(\d+)/i);
-  if (l || rt) return (l ? l[1] : '0') + '-' + (rt ? rt[1] : '0');
-  if (r.getResponseCode() === 200) return '0-0';
   return '';
 }
 
@@ -600,39 +583,4 @@ function testBlacklist() {
   console.log('RÉSULTAT : ' + blacklistCheck(ph));
 }
 
-// Run from the editor: second test — which Ozon request really filters by phone / gives «Livré : x, Retourné : y»
-function testBlacklist2() {
-  const ph = '0663323358', nine = ph.slice(-9), tok = ozToken();
-  const H = { Authorization: 'Bearer ' + tok, Accept: 'application/json' };
-  const show = (label, r) => {
-    const t = r.getContentText(); let j = null; try { j = JSON.parse(t); } catch (e) {}
-    const list = (j && j.data && (j.data.parcels || j.data.data)) || [];
-    const mine = list.filter(p => String((p.receiver && p.receiver.phone) || '').replace(/\D/g, '').slice(-9) === nine);
-    console.log(label + ' | HTTP ' + r.getResponseCode() + ' | colis ' + list.length + ' dont ce numéro ' + mine.length +
-      (mine.length ? ' | statuts : ' + mine.map(p => (p.statut && p.statut.name) + '/' + (p.situation && p.situation.name)).join(', ') : '') +
-      (list.length ? '' : ' | ' + t.replace(/\s+/g, ' ').slice(0, 400)));
-  };
-  ['parcels?phone=', 'parcels?search=', 'parcels?q=', 'parcels?keyword=', 'parcels?receiver_phone=', 'parcels?filter[phone]=',
-   'parcels?parcel-phone=', 'parcels/search?q=', 'parcels/search/' ].forEach(u => {
-    try { show('GET ' + u, UrlFetchApp.fetch(OZ_NEW + u + ph, { headers: H, muteHttpExceptions: true })); } catch (e) { console.log(u + ' error ' + e); }
-  });
-  // the «numéro existe déjà» check of the new-parcel form (only checks, the receiver is «TEST»)
-  const form = { 'parcel-receiver': 'TEST', 'parcel-phone': ph, 'parcel-city': '97', 'parcel-address': 'TEST TEST TEST', 'parcel-price': '0' };
-  try { const r = UrlFetchApp.fetch(OZ_NEW + 'parcels/check-phone', { method: 'post', headers: H, payload: form, muteHttpExceptions: true });
-    console.log('POST check-phone (form) | HTTP ' + r.getResponseCode() + ' | ' + r.getContentText().replace(/\s+/g, ' ').slice(0, 700)); } catch (e) { console.log('POST form error ' + e); }
-  try { const r = UrlFetchApp.fetch(OZ_NEW + 'parcels/check-phone', { method: 'post', headers: H, contentType: 'application/json', payload: JSON.stringify({ 'parcel-phone': ph, phone: ph }), muteHttpExceptions: true });
-    console.log('POST check-phone (phone only) | HTTP ' + r.getResponseCode() + ' | ' + r.getContentText().replace(/\s+/g, ' ').slice(0, 700)); } catch (e) { console.log('POST json error ' + e); }
-}
 
-function testBlacklist3() {
-  ['0663323358', '0634021737'].forEach(ph => {
-    const r = blAsk(ph);
-    console.log(ph + ' | HTTP ' + r.getResponseCode() + ' | ' + r.getContentText().replace(/\s+/g, ' ').replace(/,"meta".*$/, '').slice(0, 800));
-    console.log(ph + ' → RÉSULTAT : ' + blacklistCheck(ph));
-  });
-  const H = { Authorization: 'Bearer ' + ozToken(), Accept: 'application/json' };
-  ['black_list?phone=', 'black_list?search=', 'black-list?search=', 'black_list/check?phone='].forEach(u => {
-    const r = UrlFetchApp.fetch(OZ_NEW + u + '0663323358', { headers: H, muteHttpExceptions: true });
-    console.log('GET ' + u + ' | HTTP ' + r.getResponseCode() + ' | ' + r.getContentText().replace(/\s+/g, ' ').replace(/,"meta".*$/, '').slice(0, 500));
-  });
-}
