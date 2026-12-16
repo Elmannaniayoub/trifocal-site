@@ -531,20 +531,16 @@ function blFetch(ph) {
   return { code: r.getResponseCode(), json: j, text: r.getContentText() };
 }
 
-// Delivered / returned count from the parcel list
+// Delivered / returned count from a parcel list: only parcels whose receiver is this phone
 function blCount(j, ph) {
   const d = (j && j.data) || {};
-  // a summary from Ozon if it gives one
-  const sum = JSON.stringify(d).match(/Livr[ée]+s?\W{0,4}(\d+)[^]*?Retourn[ée]+s?\W{0,4}(\d+)/i);
   const parcels = d.parcels || d.data || (Array.isArray(d) ? d : []);
-  if (!parcels.length) return sum ? sum[1] + '-' + sum[2] : '0-0';
   const nine = ph.slice(-9);
   let liv = 0, ret = 0;
   parcels.forEach(p => {
-    const copy = Object.assign({}, p); delete copy.customer_phone;            // the seller's phone, not the client's
-    const txt = JSON.stringify(copy);
-    if (txt.replace(/\D/g, ' ').indexOf(nine) < 0 && txt.indexOf(nine) < 0) return;   // other number: skip
-    const st = JSON.stringify(p.situation || p.status || p.state || '').toLowerCase();
+    const rp = String((p.receiver && p.receiver.phone) || p.phone || '').replace(/\D/g, '');
+    if (rp.slice(-9) !== nine) return;
+    const st = JSON.stringify([p.statut, p.statut_ip, p.situation]).toLowerCase();
     if (/retourn|refus|return|annul/.test(st)) ret++;
     else if (/livr|deliver/.test(st)) liv++;
   });
@@ -591,4 +587,28 @@ function testBlacklist() {
     const c = Object.assign({}, p); console.log('#' + i + ' ' + JSON.stringify(c).slice(0, 1500));
   });
   console.log('RÉSULTAT : ' + blacklistCheck(ph));
+}
+
+// Run from the editor: second test — which Ozon request really filters by phone / gives «Livré : x, Retourné : y»
+function testBlacklist2() {
+  const ph = '0663323358', nine = ph.slice(-9), tok = ozToken();
+  const H = { Authorization: 'Bearer ' + tok, Accept: 'application/json' };
+  const show = (label, r) => {
+    const t = r.getContentText(); let j = null; try { j = JSON.parse(t); } catch (e) {}
+    const list = (j && j.data && (j.data.parcels || j.data.data)) || [];
+    const mine = list.filter(p => String((p.receiver && p.receiver.phone) || '').replace(/\D/g, '').slice(-9) === nine);
+    console.log(label + ' | HTTP ' + r.getResponseCode() + ' | colis ' + list.length + ' dont ce numéro ' + mine.length +
+      (mine.length ? ' | statuts : ' + mine.map(p => (p.statut && p.statut.name) + '/' + (p.situation && p.situation.name)).join(', ') : '') +
+      (list.length ? '' : ' | ' + t.replace(/\s+/g, ' ').slice(0, 400)));
+  };
+  ['parcels?phone=', 'parcels?search=', 'parcels?q=', 'parcels?keyword=', 'parcels?receiver_phone=', 'parcels?filter[phone]=',
+   'parcels?parcel-phone=', 'parcels/search?q=', 'parcels/search/' ].forEach(u => {
+    try { show('GET ' + u, UrlFetchApp.fetch(OZ_NEW + u + ph, { headers: H, muteHttpExceptions: true })); } catch (e) { console.log(u + ' error ' + e); }
+  });
+  // the «numéro existe déjà» check of the new-parcel form (only checks, the receiver is «TEST»)
+  const form = { 'parcel-receiver': 'TEST', 'parcel-phone': ph, 'parcel-city': '97', 'parcel-address': 'TEST TEST TEST', 'parcel-price': '0' };
+  try { const r = UrlFetchApp.fetch(OZ_NEW + 'parcels/check-phone', { method: 'post', headers: H, payload: form, muteHttpExceptions: true });
+    console.log('POST check-phone (form) | HTTP ' + r.getResponseCode() + ' | ' + r.getContentText().replace(/\s+/g, ' ').slice(0, 700)); } catch (e) { console.log('POST form error ' + e); }
+  try { const r = UrlFetchApp.fetch(OZ_NEW + 'parcels/check-phone', { method: 'post', headers: H, contentType: 'application/json', payload: JSON.stringify({ 'parcel-phone': ph, phone: ph }), muteHttpExceptions: true });
+    console.log('POST check-phone (phone only) | HTTP ' + r.getResponseCode() + ' | ' + r.getContentText().replace(/\s+/g, ' ').slice(0, 700)); } catch (e) { console.log('POST json error ' + e); }
 }
