@@ -522,51 +522,43 @@ function ozToken() {
   return tok;
 }
 
-// Every way Ozon may answer the «numéro existe déjà» check. The one that works is remembered (BL_EP).
-function blCandidates(ph) {
-  const pr = PropertiesService.getScriptProperties();
-  const old = OZ_BASE + '/customers/' + encodeURIComponent(pr.getProperty('OZON_ID')) + '/' + encodeURIComponent(pr.getProperty('OZON_KEY')) + '/';
-  const tok = () => ozToken();
-  const nw = (path, method, body) => () => [OZ_NEW + path, { method: method || 'get', muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + tok(), Accept: 'application/json' },
-    contentType: body ? 'application/json' : undefined, payload: body ? JSON.stringify(body) : undefined }];
-  const od = (path, form) => () => [old + path, { method: 'post', payload: form, muteHttpExceptions: true }];
-  return [
-    od('check-phone', { 'phone': ph }), od('blacklist', { 'phone': ph }), od('phone-check', { 'parcel-phone': ph }),
-    od('check-phone-number', { 'parcel-phone': ph }), od('parcel-phone', { 'parcel-phone': ph }),
-    nw('blacklist?phone=' + ph), nw('blacklist/' + ph), nw('blacklist/check/' + ph), nw('blacklists?search=' + ph),
-    nw('parcels/check-phone/' + ph), nw('parcels/check-phone?phone=' + ph), nw('parcels/phone/' + ph),
-    nw('phone/check/' + ph), nw('customers/check-phone/' + ph), nw('clients/check-phone/' + ph),
-    nw('blacklist/check', 'post', { phone: ph }), nw('parcels/check-phone', 'post', { phone: ph })
-  ];
+// Ozon answers GET parcels/check-phone?phone=… with every parcel sent to that number (all sellers).
+function blFetch(ph) {
+  const r = UrlFetchApp.fetch(OZ_NEW + 'parcels/check-phone?phone=' + ph, { method: 'get', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + ozToken(), Accept: 'application/json' } });
+  if (r.getResponseCode() === 401) { CacheService.getScriptCache().remove('OZ_TOKEN'); }
+  let j = null; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+  return { code: r.getResponseCode(), json: j, text: r.getContentText() };
 }
 
-function blParse(txt) {
-  const t = String(txt || '');
-  const l = t.match(/Livr[ée]+s?\W{0,4}(\d+)/i) || t.match(/"(?:delivered|livre|livres|delivered_count)"\s*:\s*"?(\d+)/i);
-  const r = t.match(/Retourn[ée]+s?\W{0,4}(\d+)/i) || t.match(/"(?:returned|retourne|retournes|returned_count)"\s*:\s*"?(\d+)/i);
-  if (l || r) return (l ? l[1] : '0') + '-' + (r ? r[1] : '0');
-  if (/n.existe pas|nouveau client|aucun (colis|historique)/i.test(t)) return '0-0';
-  return null;
+// Delivered / returned count from the parcel list
+function blCount(j, ph) {
+  const d = (j && j.data) || {};
+  // a summary from Ozon if it gives one
+  const sum = JSON.stringify(d).match(/Livr[ée]+s?\W{0,4}(\d+)[^]*?Retourn[ée]+s?\W{0,4}(\d+)/i);
+  const parcels = d.parcels || d.data || (Array.isArray(d) ? d : []);
+  if (!parcels.length) return sum ? sum[1] + '-' + sum[2] : '0-0';
+  const nine = ph.slice(-9);
+  let liv = 0, ret = 0;
+  parcels.forEach(p => {
+    const copy = Object.assign({}, p); delete copy.customer_phone;            // the seller's phone, not the client's
+    const txt = JSON.stringify(copy);
+    if (txt.replace(/\D/g, ' ').indexOf(nine) < 0 && txt.indexOf(nine) < 0) return;   // other number: skip
+    const st = JSON.stringify(p.situation || p.status || p.state || '').toLowerCase();
+    if (/retourn|refus|return|annul/.test(st)) ret++;
+    else if (/livr|deliver/.test(st)) liv++;
+  });
+  return liv + '-' + ret;
 }
 
 // Returns «2-1», «0-0» (new client) or '' if Ozon did not answer
 function blacklistCheck(phone) {
   const ph = blPhone(phone);
   if (ph.length !== 10) return '';
-  const pr = PropertiesService.getScriptProperties();
-  const list = blCandidates(ph);
-  const known = pr.getProperty('BL_EP');
-  const order = known !== null ? [Number(known)] : list.map((_, i) => i);
-  for (const i of order) {
-    try {
-      const a = list[i]();
-      const res = UrlFetchApp.fetch(a[0], a[1]);
-      const v = blParse(res.getContentText());
-      if (v !== null && res.getResponseCode() === 200 && !/<html|<!doctype/i.test(res.getContentText())) { if (known === null) pr.setProperty('BL_EP', String(i)); return v; }
-    } catch (e) {}
-  }
-  return '';
+  let r = blFetch(ph);
+  if (r.code === 401) r = blFetch(ph);
+  if (r.code !== 200 || !r.json) return '';
+  return blCount(r.json, ph);
 }
 
 function setBlacklist(sh, row, phone) {
@@ -591,12 +583,12 @@ function fillBlacklist() {
 
 // Run from the editor: shows what Ozon answers for 0663323358 (should be 2-1)
 function testBlacklist() {
-  PropertiesService.getScriptProperties().deleteProperty('BL_EP');
-  const ph = '0663323358', list = blCandidates(ph);
-  list.forEach((f, i) => {
-    try { const a = f(); const r = UrlFetchApp.fetch(a[0], a[1]);
-      console.log(i + ' | ' + r.getResponseCode() + ' | ' + a[0].replace(/customers\/[^/]+\/[^/]+\//, 'customers/…/') + ' | ' + r.getContentText().replace(/\s+/g, ' ').slice(0, 200));
-    } catch (e) { console.log(i + ' | error ' + e); }
+  const ph = '0663323358', r = blFetch(ph);
+  console.log('HTTP ' + r.code);
+  const d = r.json && r.json.data, list = (d && (d.parcels || d.data)) || [];
+  console.log('Colis trouvés : ' + list.length + ' | autres champs : ' + Object.keys(d || {}).join(', '));
+  list.slice(0, 6).forEach((p, i) => {
+    const c = Object.assign({}, p); console.log('#' + i + ' ' + JSON.stringify(c).slice(0, 1500));
   });
   console.log('RÉSULTAT : ' + blacklistCheck(ph));
 }
