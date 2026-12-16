@@ -606,23 +606,48 @@ function blSearch(ph) {
   return all;
 }
 
-// Returns «livrés-retournés» e.g. «2-1», «0-0» for no finished parcel, '' if Ozon did not answer
+// Ozon «Liste noire» (national history of a phone, all sellers): GET blacklist/check (read only, creates nothing)
+const BL_WAYS = ['blacklist/check?phone=', 'blacklist/check?telephone=', 'blacklist/check?tel=', 'blacklist/check?receiver_phone=',
+  'blacklist/check?parcel-phone=', 'blacklist/check?number=', 'blacklist/check?q=', 'blacklist/check?search='];
+
+function blGet(path) {
+  let r = UrlFetchApp.fetch(OZ_NEW + path, { method: 'get', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + ozToken(), Accept: 'application/json' } });
+  if (r.getResponseCode() === 401) {
+    CacheService.getScriptCache().remove('OZ_TOKEN');
+    r = UrlFetchApp.fetch(OZ_NEW + path, { method: 'get', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + ozToken(), Accept: 'application/json' } });
+  }
+  return r;
+}
+
+// Reads «Livré : 2 / Retourné : 1» from Ozon's answer (text message or JSON numbers). null = not understood
+function blRead(txt) {
+  const t = String(txt || '');
+  let j = null; try { j = JSON.parse(t); } catch (e) {}
+  if (j && j.status === 'error') return null;
+  const num = k => { const m = t.match(new RegExp('"(?:' + k + ')"\\s*:\\s*"?(\\d+)', 'i')); return m ? m[1] : null; };
+  const l = num('delivered|livre|livres|livr[ée]s?|nb_livre|delivered_count|total_delivered|colis_livres')
+    || (t.match(/Livr[ée]+s?\s*:?\s*(\d+)/i) || [])[1];
+  const r = num('returned|retourne|retournes|retourn[ée]s?|nb_retourne|returned_count|total_returned|colis_retournes')
+    || (t.match(/Retourn[ée]+s?\s*:?\s*(\d+)/i) || [])[1];
+  if (l != null || r != null) return (l || 0) + '-' + (r || 0);
+  if (j && j.status === 'success') return '0-0';      // known by Ozon as a new number
+  return null;
+}
+
+// Returns «livrés-retournés» from Ozon's national black list, e.g. «2-1»; '' if Ozon did not answer
 function blacklistCheck(phone) {
   const ph = blPhone(phone);
   if (ph.length !== 10) return '';
-  const list = blSearch(ph);
-  if (!list) return '';
-  const nine = ph.slice(-9);
-  let liv = 0, ret = 0;
-  list.forEach(p => {
-    const rc = p.receiver || {};
-    if (String(rc.phone || '').replace(/\D/g, '').slice(-9) !== nine) return;
-    if (String(rc.name || '').trim().toUpperCase() === 'CHECK') return;      // the test parcels
-    const st = ((p.statut && (p.statut.code + ' ' + p.statut.name)) || '').toLowerCase();
-    if (/retour|return|refus/.test(st)) ret++;
-    else if (/livr|deliver/.test(st)) liv++;
-  });
-  return liv + '-' + ret;
+  const pr = PropertiesService.getScriptProperties();
+  const known = pr.getProperty('BL_WAY');
+  const ways = known !== null ? [Number(known)] : BL_WAYS.map((_, i) => i);
+  for (const i of ways) {
+    const r = blGet(BL_WAYS[i] + ph);
+    if (r.getResponseCode() !== 200) continue;
+    const v = blRead(r.getContentText());
+    if (v !== null) { if (known === null) pr.setProperty('BL_WAY', String(i)); return v; }
+  }
+  return '';
 }
 
 function writeBl(c, v) {
@@ -652,10 +677,22 @@ function fillBlacklist() {
   console.log('Rempli : ' + done + (left ? ' | à continuer : ' + left + ' → relancez fillBlacklist' : ' | terminé ✅'));
 }
 
-// Run from the editor: checks a few of your clients
+// Run from the editor: asks Ozon's Liste noire for 0663323358 (should be 2-1). Read only.
 function testBlacklist() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET), last = lastOrderRow(sh);
-  sh.getRange(Math.max(2, last - 400), 6, 8, 1).getDisplayValues().forEach(r => console.log(r[0] + ' → ' + blacklistCheck(r[0])));
+  PropertiesService.getScriptProperties().deleteProperty('BL_WAY');
+  BL_WAYS.forEach(w => {
+    const r = blGet(w + '0663323358');
+    console.log('GET ' + w + ' | HTTP ' + r.getResponseCode() + ' | ' + r.getContentText().replace(/\s+/g, ' ').replace(/,"meta".*$/, '').slice(0, 400));
+  });
+  console.log('RÉSULTAT : ' + blacklistCheck('0663323358'));
+}
+
+// After testBlacklist shows 2-1: empties column R and fills it again with the national history
+function refillBlacklist() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
+  const last = lastOrderRow(sh);
+  sh.getRange(2, BL_COL, last - 1, 1).clearContent().setBackground(null);
+  fillBlacklist();
 }
 
 
