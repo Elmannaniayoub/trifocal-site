@@ -352,6 +352,68 @@ function matchCity(input) {
   return '';
 }
 
+// ----- Casablanca: Ozon splits it in districts → guess the district from the address -----
+const CASA_Q = [
+  [/hay ?hassani|hay ?hasani|الحي الحسني|الحسني|sidi ?el ?khadir|sidi ?khadir|سيدي الخدير|nassim|النسيم|laymoun|الليمون|hay ?el ?hana|الحي الهناء|القدس الحسني/i, 'Casablanca – Hay Hassani'],
+  [/lissasfa|lissasfa|ليساسفة|السلسفة|farah ?s+a?la?m|فرح السلام|ouled ?azzouz|nassim 2/i, 'Casablanca – Lissasfa'],
+  [/oulfa|ulfa|الالفة|الألفة|الولفة|hay ?el ?oulfa/i, 'Casablanca – Oulfa'],
+  [/ain ?chock|ain ?chok|ain ?chouk|عين الشق|hay ?moulay ?abdellah|مولاي عبد الله|chouhada|الشهداء|hay ?el ?inara|الإنارة|الانارة/i, 'Casablanca – Ain Chock'],
+  [/sidi ?maarouf|sidi ?marouf|سيدي معروف|casanearshore/i, 'Casablanca – Sidi Maarouf'],
+  [/moulay ?rachid|مولاي رشيد|mly ?rachid|hay ?salama|حي السلامة|السلامة|ahl ?loghlam|أهل الغلام|اهل الغلام|attacharouk ?moulay/i, 'Casablanca – Moulay Rachid'],
+  [/sidi ?othmane|sidi ?otmane|sidi ?outmane|سيدي عثمان|mabrouka|المبروكة|jamila|الجميلة|hay ?el ?jamila/i, 'Casablanca – Sidi Othmane'],
+  [/sidi ?moumen|sidi ?mmoumen|سيدي مومن|سيدي مؤمن|rhamna|الرحامنة|douar ?skouila|attacharouk|التشارك|thomas/i, 'Casablanca – Sidi Moumen'],
+  [/b[ae]?rn[ou]+s+i|برنوصي|البرنوصي|برنوسي|qods|القدس|hay ?el ?qods|sidi ?bernoussi|zenata|زناتة|hay ?el ?azhar|الأزهر/i, 'Casablanca – Bernoussi'],
+  [/ain ?sebaa|ain ?sbaa|عين السبع|hay ?el ?mohammadi ?ain|lissasfa ain/i, 'Casablanca – Ain Sebaa'],
+  [/hay ?mohammadi|hay ?mohamadi|الحي المحمدي|carriere ?centrale|كاريان سنطرال|درب مولاي الشريف|moulay ?cherif/i, 'Casablanca – Hay Mohammadi'],
+  [/roches? ?noires?|الصخور السوداء|belvedere|بلفدير|bellevue/i, 'Casablanca – Roches Noires'],
+  [/oulad ?ziane|ouled ?ziane|اولاد زيان|أولاد زيان|derb ?sultan|derb ?soltan|درب السلطان|el ?fida|al ?fida|الفداء|درب الكبير|derb ?kabir|درب بوشنتوف|bouchentouf/i, 'Casablanca – Derb Sultan'],
+  [/derb ?omar|درب عمر|mers ?sultan|مرس السلطان|garage ?allal|كراج علال/i, 'Casablanca – Derb Omar'],
+  [/maarif|maârif|المعاريف|معاريف|racine|راسين|derb ?ghallef|درب غلف|twin|roudani|الروداني/i, 'Casablanca – Maarif'],
+  [/bourgogne|بورگون|بوركون|بورغون/i, 'Casablanca – Bourgogne'],
+  [/ain ?diab|عين الذياب|corniche|الكورنيش|anfa ?place/i, 'Casablanca – Ain Diab'],
+  [/anfa|أنفا|انفا|gauthier|غوتيي|polo ?anfa/i, 'Casablanca – Anfa'],
+  [/californie|كاليفورنيا|polo|البولو/i, 'Casablanca – Californie'],
+  [/oasis|ouasis|الواحة|الوازيس/i, 'Casablanca – Ouasis'],
+  [/beaus[ée]jour|بوسيجور/i, 'Casablanca – Beauséjour'],
+  [/sbata|سباتة|ben ?m'?s?s?ick|بن مسيك|بنمسيك|ben ?msik/i, 'Casablanca – Sbata'],
+  [/2 ?mars|deux ?mars|2 مارس|زنقة 2 مارس/i, 'Casablanca – 2 Mars'],
+  [/ain ?borja|عين البرجة/i, 'Casablanca – Ain Borja'],
+  [/anassi|الأناسي|الاناسي|nassi/i, 'Casablanca – Anassi'],
+  [/centre ?ville|centre|وسط المدينة|medina|المدينة القديمة|hassan ?(2|ii)\b|الحسن الثاني|mohammed ?v|محمد الخامس|place ?des ?nations|habous|الأحباس|الاحباس/i, 'Casablanca – Centre Ville'],
+  [/lahraouyine|lhraouyine|الهراويين|هراويين/i, 'Lahraouyine-casablanca'],
+  [/bouskoura|بوسكورة/i, 'BOUSKOURA'],
+  [/dar ?bouazza|دار بوعزة/i, 'DAR BOUAZZA'],
+  [/mediouna|مديونة/i, 'Mediouna'],
+  [/nouaceur|النواصر/i, 'Nouaceur'],
+  [/tit ?mellil|تيط مليل/i, 'TIT MELLIL'],
+  [/errahma|الرحمة/i, 'ERRAHMA VILLE'],
+  [/bournazel|برنازيل/i, 'Bournazel-casablanca']
+];
+
+// Guess the Ozon city from what the client wrote (city + address). '' = not sure → choose by hand
+function guessCity(cityTxt, addrTxt) {
+  const both = String(cityTxt || '') + ' ' + String(addrTxt || '');
+  const list = citiesList().map(c => c[0]);
+  const isCasa = /كازا|الدار البيضاء|البيضاء|casa|dar ?beida|darbida/i.test(both);
+  const hit = CASA_Q.find(q => q[0].test(both));
+  if (hit && (isCasa || hit[1].indexOf('Casablanca') < 0) && list.indexOf(hit[1]) >= 0) return hit[1];
+  if (isCasa) return '';
+  return matchCity(cityTxt) || matchCity(addrTxt) || '';
+}
+
+// «Confirmées» tab: fills «Ville Ozon» (G) when Ville (E) or Adresse (F) is typed or pasted
+function confAutoCity(sh, r1, r2) {
+  const v = sh.getRange(r1, 1, r2 - r1 + 1, 7).getDisplayValues();
+  v.forEach((x, i) => {
+    const row = r1 + i, g = sh.getRange(row, 7);
+    if (!(x[4] || x[5])) return;
+    if (x[6] && g.getBackground() !== '#cfe2ff' && g.getBackground() !== '#ffe7c2') return;   // chosen by hand: keep it
+    const c = guessCity(x[4], x[5]);
+    g.setDataValidation(cityRule());
+    if (c) g.setValue(c).setBackground('#cfe2ff'); else g.setValue('').setBackground('#ffe7c2');
+  });
+}
+
 // ----- sending -----
 // Installed by setupOzon(): runs when someone changes a cell
 function onStatutEdit(e) {
@@ -361,7 +423,12 @@ function onStatutEdit(e) {
   if (r.getSheet().getName() === CONF_TAB) {
     if (r.getA1Notation() === 'B1' && r.getValue() === true) {
       try { sendConfirmedTab(r.getSheet()); } finally { r.setValue(false); }
+      return;
     }
+    const r1 = Math.max(3, r.getRow()), r2 = r.getLastRow();
+    if (r2 < 3) return;
+    if (r.getColumn() <= 6 && r.getLastColumn() >= 5) confAutoCity(r.getSheet(), r1, r2);       // Ville or Adresse typed
+    else if (r.getColumn() === 7 && r.getLastColumn() === 7) r.setBackground(null);               // Ville Ozon chosen by hand
     return;
   }
   if (r.getSheet().getName() !== SHEET || r.getColumn() > 2 || r.getLastColumn() < 2 || r.getRow() < 2) return;
@@ -581,19 +648,6 @@ function fillBlacklist() {
     if (!(ph in seen)) seen[ph] = blacklistCheck(ph);
     writeBl(sh.getRange(i + 2, BL_COL), seen[ph]);
     done++;
-  }
-  // same in the «Confirmées» tab: column K, phone in D
-  const cf = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONF_TAB);
-  if (cf && cf.getLastRow() > 2) {
-    cf.getRange(2, 11).setValue('BLACK LISTE').setFontWeight('bold').setFontColor('#ffffff').setBackground('#3a1622');
-    const cv = cf.getRange(3, 1, cf.getLastRow() - 2, 11).getDisplayValues();
-    cv.forEach((v, i) => {
-      if (!v[3] || v[10]) return;
-      if (Date.now() - t0 > 330000) { left++; return; }
-      const ph = blPhone(v[3]);
-      if (!(ph in seen)) seen[ph] = blacklistCheck(ph);
-      writeBl(cf.getRange(i + 3, 11), seen[ph]); done++;
-    });
   }
   console.log('Rempli : ' + done + (left ? ' | à continuer : ' + left + ' → relancez fillBlacklist' : ' | terminé ✅'));
 }
