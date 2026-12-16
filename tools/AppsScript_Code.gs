@@ -547,14 +547,25 @@ function blCount(j, ph) {
   return liv + '-' + ret;
 }
 
+// Ozon's «Ce numéro existe déjà. ( Livré : 2) ( Retourné : 1)» check of the new-parcel form.
+// It only checks (needs a served city, 73 = Beni Mellal; receiver «CHECK»), it does not create a parcel.
+function blAsk(ph) {
+  const form = { 'parcel-receiver': 'CHECK', 'parcel-phone': ph, 'parcel-city': '73', 'parcel-address': 'CHECK CHECK CHECK', 'parcel-price': '0' };
+  return UrlFetchApp.fetch(OZ_NEW + 'parcels/check-phone', { method: 'post', payload: form, muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + ozToken(), Accept: 'application/json' } });
+}
+
 // Returns «2-1», «0-0» (new client) or '' if Ozon did not answer
 function blacklistCheck(phone) {
   const ph = blPhone(phone);
   if (ph.length !== 10) return '';
-  let r = blFetch(ph);
-  if (r.code === 401) r = blFetch(ph);
-  if (r.code !== 200 || !r.json) return '';
-  return blCount(r.json, ph);
+  let r = blAsk(ph);
+  if (r.getResponseCode() === 401) { CacheService.getScriptCache().remove('OZ_TOKEN'); r = blAsk(ph); }
+  const t = r.getContentText();
+  const l = t.match(/Livr[^\d"]{0,12}(\d+)/i), rt = t.match(/Retourn[^\d"]{0,12}(\d+)/i);
+  if (l || rt) return (l ? l[1] : '0') + '-' + (rt ? rt[1] : '0');
+  if (r.getResponseCode() === 200) return '0-0';
+  return '';
 }
 
 function setBlacklist(sh, row, phone) {
@@ -611,4 +622,17 @@ function testBlacklist2() {
     console.log('POST check-phone (form) | HTTP ' + r.getResponseCode() + ' | ' + r.getContentText().replace(/\s+/g, ' ').slice(0, 700)); } catch (e) { console.log('POST form error ' + e); }
   try { const r = UrlFetchApp.fetch(OZ_NEW + 'parcels/check-phone', { method: 'post', headers: H, contentType: 'application/json', payload: JSON.stringify({ 'parcel-phone': ph, phone: ph }), muteHttpExceptions: true });
     console.log('POST check-phone (phone only) | HTTP ' + r.getResponseCode() + ' | ' + r.getContentText().replace(/\s+/g, ' ').slice(0, 700)); } catch (e) { console.log('POST json error ' + e); }
+}
+
+function testBlacklist3() {
+  ['0663323358', '0634021737'].forEach(ph => {
+    const r = blAsk(ph);
+    console.log(ph + ' | HTTP ' + r.getResponseCode() + ' | ' + r.getContentText().replace(/\s+/g, ' ').replace(/,"meta".*$/, '').slice(0, 800));
+    console.log(ph + ' → RÉSULTAT : ' + blacklistCheck(ph));
+  });
+  const H = { Authorization: 'Bearer ' + ozToken(), Accept: 'application/json' };
+  ['black_list?phone=', 'black_list?search=', 'black-list?search=', 'black_list/check?phone='].forEach(u => {
+    const r = UrlFetchApp.fetch(OZ_NEW + u + '0663323358', { headers: H, muteHttpExceptions: true });
+    console.log('GET ' + u + ' | HTTP ' + r.getResponseCode() + ' | ' + r.getContentText().replace(/\s+/g, ' ').replace(/,"meta".*$/, '').slice(0, 500));
+  });
 }
