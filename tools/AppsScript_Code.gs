@@ -546,7 +546,7 @@ function blParse(txt) {
   const l = t.match(/Livr[ée]+s?\W{0,4}(\d+)/i) || t.match(/"(?:delivered|livre|livres|delivered_count)"\s*:\s*"?(\d+)/i);
   const r = t.match(/Retourn[ée]+s?\W{0,4}(\d+)/i) || t.match(/"(?:returned|retourne|retournes|returned_count)"\s*:\s*"?(\d+)/i);
   if (l || r) return (l ? l[1] : '0') + '-' + (r ? r[1] : '0');
-  if (/n.existe pas|introuvable|not found|aucun/i.test(t)) return '0-0';
+  if (/n.existe pas|nouveau client|aucun (colis|historique)/i.test(t)) return '0-0';
   return null;
 }
 
@@ -563,7 +563,7 @@ function blacklistCheck(phone) {
       const a = list[i]();
       const res = UrlFetchApp.fetch(a[0], a[1]);
       const v = blParse(res.getContentText());
-      if (v !== null && res.getResponseCode() < 500) { if (known === null) pr.setProperty('BL_EP', String(i)); return v; }
+      if (v !== null && res.getResponseCode() === 200 && !/<html|<!doctype/i.test(res.getContentText())) { if (known === null) pr.setProperty('BL_EP', String(i)); return v; }
     } catch (e) {}
   }
   return '';
