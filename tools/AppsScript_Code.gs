@@ -127,6 +127,7 @@ function doPost(e) {
       const ard = Object.keys(p).filter(k => k.indexOf('موديل') === 0).map(k => k.replace('موديل', '').trim());
       sh.getRange(row, OZ_NOTE).setValue(makeNote(prod[2], prod[0], n, price, ard));
     } catch (err) { console.log('Ozon prep error: ' + err); }
+    try { setBlacklist(sh, row, p['الهاتف']); } catch (err) { console.log('Black liste error: ' + err); }
   }
   return HtmlService.createHtmlOutput('<script>window.top.location.href="' + THANK_YOU + '";</script>' +
     '<a href="' + THANK_YOU + '" target="_top">✅</a>');
@@ -521,66 +522,73 @@ function ozToken() {
   return tok;
 }
 
-// Ozon answers GET parcels/check-phone?phone=… with every parcel sent to that number (all sellers).
-function blFetch(ph) {
-  const r = UrlFetchApp.fetch(OZ_NEW + 'parcels/check-phone?phone=' + ph, { method: 'get', muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + ozToken(), Accept: 'application/json' } });
-  if (r.getResponseCode() === 401) { CacheService.getScriptCache().remove('OZ_TOKEN'); }
-  let j = null; try { j = JSON.parse(r.getContentText()); } catch (e) {}
-  return { code: r.getResponseCode(), json: j, text: r.getContentText() };
+// Client history with YOUR shop on Ozon: GET parcels?search=<phone> (read only, creates nothing)
+function blSearch(ph) {
+  const all = []; let retried = false;
+  for (let page = 1; page <= 5; page++) {
+    const r = UrlFetchApp.fetch(OZ_NEW + 'parcels?search=' + ph + '&page=' + page, { method: 'get', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + ozToken(), Accept: 'application/json' } });
+    if (r.getResponseCode() === 401 && !retried) { CacheService.getScriptCache().remove('OZ_TOKEN'); retried = true; page--; continue; }
+    if (r.getResponseCode() !== 200) return null;
+    let j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) { return null; }
+    const d = j.data || {}, list = d.parcels || [];
+    list.forEach(x => all.push(x));
+    const pg = d.pagination || {};
+    if (!list.length || !pg.total_pages || page >= pg.total_pages) break;
+  }
+  return all;
 }
 
-// Delivered / returned count from a parcel list: only parcels whose receiver is this phone
-function blCount(j, ph) {
-  const d = (j && j.data) || {};
-  const parcels = d.parcels || d.data || (Array.isArray(d) ? d : []);
+// Returns «livrés-retournés» e.g. «2-1», «0-0» for no finished parcel, '' if Ozon did not answer
+function blacklistCheck(phone) {
+  const ph = blPhone(phone);
+  if (ph.length !== 10) return '';
+  const list = blSearch(ph);
+  if (!list) return '';
   const nine = ph.slice(-9);
   let liv = 0, ret = 0;
-  parcels.forEach(p => {
-    const rp = String((p.receiver && p.receiver.phone) || p.phone || '').replace(/\D/g, '');
-    if (rp.slice(-9) !== nine) return;
-    const st = JSON.stringify([p.statut, p.statut_ip, p.situation]).toLowerCase();
-    if (/retourn|refus|return|annul/.test(st)) ret++;
+  list.forEach(p => {
+    const rc = p.receiver || {};
+    if (String(rc.phone || '').replace(/\D/g, '').slice(-9) !== nine) return;
+    if (String(rc.name || '').trim().toUpperCase() === 'CHECK') return;      // the test parcels
+    const st = ((p.statut && (p.statut.code + ' ' + p.statut.name)) || '').toLowerCase();
+    if (/retour|return|refus/.test(st)) ret++;
     else if (/livr|deliver/.test(st)) liv++;
   });
   return liv + '-' + ret;
 }
 
-// Returns «2-1», «0-0» or ''. Disabled: Ozon's check-phone CREATES a parcel, so it must never be used.
-function blacklistCheck(phone) {
-  return '';
-}
-
-function setBlacklist(sh, row, phone) {
-  const v = blacklistCheck(phone), c = sh.getRange(row, BL_COL);
+function writeBl(c, v) {
   c.setNumberFormat('@').setValue(v).setHorizontalAlignment('center').setFontWeight('bold');
   const m = /^(\d+)-(\d+)$/.exec(v);
   c.setBackground(!m ? null : (+m[2] > 0 && +m[2] >= +m[1]) ? '#ff9c9c' : +m[2] > 0 ? '#ffe08a' : +m[1] > 0 ? '#b7f0c4' : null);
 }
 
-// Run once from the editor: fills BLACK LISTE for the last 300 orders that don't have it yet
+function setBlacklist(sh, row, phone) { writeBl(sh.getRange(row, BL_COL), blacklistCheck(phone)); }
+
+// Run from the editor: fills BLACK LISTE for every order that doesn't have it yet.
+// Google stops a script after 6 minutes: if the log says «à continuer», run it again.
 function fillBlacklist() {
   const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
   sh.getRange(1, BL_COL).setValue('BLACK LISTE').setFontWeight('bold');
-  const last = lastOrderRow(sh), from = Math.max(2, last - 299), t0 = Date.now();
-  const vals = sh.getRange(from, 1, last - from + 1, BL_COL).getDisplayValues();
+  const last = lastOrderRow(sh), t0 = Date.now(), seen = {};
+  const vals = sh.getRange(2, 1, last - 1, BL_COL).getDisplayValues();
+  let done = 0, left = 0;
   for (let i = vals.length - 1; i >= 0; i--) {
-    if (Date.now() - t0 > 300000) break;              // Google stops scripts after 6 minutes: run it again
     if (!vals[i][5] || vals[i][BL_COL - 1]) continue;
-    setBlacklist(sh, from + i, vals[i][5]);
+    if (Date.now() - t0 > 320000) { left++; continue; }
+    const ph = blPhone(vals[i][5]);
+    if (!(ph in seen)) seen[ph] = blacklistCheck(ph);
+    writeBl(sh.getRange(i + 2, BL_COL), seen[ph]);
+    done++;
   }
+  console.log('Rempli : ' + done + (left ? ' | à continuer : ' + left + ' → relancez fillBlacklist' : ' | terminé ✅'));
 }
 
-// Run from the editor: shows what Ozon answers for 0663323358 (should be 2-1)
+// Run from the editor: checks a few of your clients
 function testBlacklist() {
-  const ph = '0663323358', r = blFetch(ph);
-  console.log('HTTP ' + r.code);
-  const d = r.json && r.json.data, list = (d && (d.parcels || d.data)) || [];
-  console.log('Colis trouvés : ' + list.length + ' | autres champs : ' + Object.keys(d || {}).join(', '));
-  list.slice(0, 6).forEach((p, i) => {
-    const c = Object.assign({}, p); console.log('#' + i + ' ' + JSON.stringify(c).slice(0, 1500));
-  });
-  console.log('RÉSULTAT : ' + blacklistCheck(ph));
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET), last = lastOrderRow(sh);
+  sh.getRange(Math.max(2, last - 400), 6, 8, 1).getDisplayValues().forEach(r => console.log(r[0] + ' → ' + blacklistCheck(r[0])));
 }
 
 
