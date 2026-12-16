@@ -127,6 +127,7 @@ function doPost(e) {
       const ard = Object.keys(p).filter(k => k.indexOf('موديل') === 0).map(k => k.replace('موديل', '').trim());
       sh.getRange(row, OZ_NOTE).setValue(makeNote(prod[2], prod[0], n, price, ard));
     } catch (err) { console.log('Ozon prep error: ' + err); }
+    try { setBlacklist(sh, row, p['الهاتف']); } catch (err) { console.log('Black liste error: ' + err); }
   }
   return HtmlService.createHtmlOutput('<script>window.top.location.href="' + THANK_YOU + '";</script>' +
     '<a href="' + THANK_YOU + '" target="_top">✅</a>');
@@ -492,4 +493,110 @@ function testOzon() {
     { method: 'post', payload: { 'tracking-number': 'TEST' }, muteHttpExceptions: true });
   console.log(r.getResponseCode() + ' ' + r.getContentText().slice(0, 300));
   console.log('Agadir → ' + matchCity('اكادير') + ' | tiznit → ' + matchCity('tiznit') + ' | فاس → ' + matchCity('فاس'));
+}
+
+
+// ===== BLACK LISTE (column R) : Ozon history of the phone number → «Livré-Retourné», e.g. 2-1 =====
+const BL_COL = 18;
+const OZ_NEW = 'https://api-client.ozonexpress.ma/';
+
+function blPhone(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.indexOf('212') === 0) d = d.slice(3);
+  if (d.length === 9) d = '0' + d;
+  return d;
+}
+
+// Token of the new Ozon platform (OZON_EMAIL / OZON_PASSWORD in Script Properties), kept 6 hours
+function ozToken() {
+  const c = CacheService.getScriptCache(), t = c.get('OZ_TOKEN');
+  if (t) return t;
+  const pr = PropertiesService.getScriptProperties();
+  const em = pr.getProperty('OZON_EMAIL'), pw = pr.getProperty('OZON_PASSWORD');
+  if (!em || !pw) return '';
+  const r = UrlFetchApp.fetch(OZ_NEW + 'auth/login', { method: 'post', contentType: 'application/json',
+    payload: JSON.stringify({ email: em, password: pw }), muteHttpExceptions: true });
+  let j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+  const tok = findKey(j, 'token') || findKey(j, 'access_token') || findKey(j, 'accessToken') || '';
+  if (tok) c.put('OZ_TOKEN', tok, 21600);
+  return tok;
+}
+
+// Every way Ozon may answer the «numéro existe déjà» check. The one that works is remembered (BL_EP).
+function blCandidates(ph) {
+  const pr = PropertiesService.getScriptProperties();
+  const old = OZ_BASE + '/customers/' + encodeURIComponent(pr.getProperty('OZON_ID')) + '/' + encodeURIComponent(pr.getProperty('OZON_KEY')) + '/';
+  const tok = () => ozToken();
+  const nw = (path, method, body) => () => [OZ_NEW + path, { method: method || 'get', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + tok(), Accept: 'application/json' },
+    contentType: body ? 'application/json' : undefined, payload: body ? JSON.stringify(body) : undefined }];
+  const od = (path, form) => () => [old + path, { method: 'post', payload: form, muteHttpExceptions: true }];
+  return [
+    od('check-phone', { 'phone': ph }), od('blacklist', { 'phone': ph }), od('phone-check', { 'parcel-phone': ph }),
+    od('check-phone-number', { 'parcel-phone': ph }), od('parcel-phone', { 'parcel-phone': ph }),
+    nw('blacklist?phone=' + ph), nw('blacklist/' + ph), nw('blacklist/check/' + ph), nw('blacklists?search=' + ph),
+    nw('parcels/check-phone/' + ph), nw('parcels/check-phone?phone=' + ph), nw('parcels/phone/' + ph),
+    nw('phone/check/' + ph), nw('customers/check-phone/' + ph), nw('clients/check-phone/' + ph),
+    nw('blacklist/check', 'post', { phone: ph }), nw('parcels/check-phone', 'post', { phone: ph })
+  ];
+}
+
+function blParse(txt) {
+  const t = String(txt || '');
+  const l = t.match(/Livr[ée]+s?\W{0,4}(\d+)/i) || t.match(/"(?:delivered|livre|livres|delivered_count)"\s*:\s*"?(\d+)/i);
+  const r = t.match(/Retourn[ée]+s?\W{0,4}(\d+)/i) || t.match(/"(?:returned|retourne|retournes|returned_count)"\s*:\s*"?(\d+)/i);
+  if (l || r) return (l ? l[1] : '0') + '-' + (r ? r[1] : '0');
+  if (/n.existe pas|introuvable|not found|aucun/i.test(t)) return '0-0';
+  return null;
+}
+
+// Returns «2-1», «0-0» (new client) or '' if Ozon did not answer
+function blacklistCheck(phone) {
+  const ph = blPhone(phone);
+  if (ph.length !== 10) return '';
+  const pr = PropertiesService.getScriptProperties();
+  const list = blCandidates(ph);
+  const known = pr.getProperty('BL_EP');
+  const order = known !== null ? [Number(known)] : list.map((_, i) => i);
+  for (const i of order) {
+    try {
+      const a = list[i]();
+      const res = UrlFetchApp.fetch(a[0], a[1]);
+      const v = blParse(res.getContentText());
+      if (v !== null && res.getResponseCode() < 500) { if (known === null) pr.setProperty('BL_EP', String(i)); return v; }
+    } catch (e) {}
+  }
+  return '';
+}
+
+function setBlacklist(sh, row, phone) {
+  const v = blacklistCheck(phone), c = sh.getRange(row, BL_COL);
+  c.setNumberFormat('@').setValue(v).setHorizontalAlignment('center').setFontWeight('bold');
+  const m = /^(\d+)-(\d+)$/.exec(v);
+  c.setBackground(!m ? null : (+m[2] > 0 && +m[2] >= +m[1]) ? '#ff9c9c' : +m[2] > 0 ? '#ffe08a' : +m[1] > 0 ? '#b7f0c4' : null);
+}
+
+// Run once from the editor: fills BLACK LISTE for the last 300 orders that don't have it yet
+function fillBlacklist() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
+  sh.getRange(1, BL_COL).setValue('BLACK LISTE').setFontWeight('bold');
+  const last = lastOrderRow(sh), from = Math.max(2, last - 299), t0 = Date.now();
+  const vals = sh.getRange(from, 1, last - from + 1, BL_COL).getDisplayValues();
+  for (let i = vals.length - 1; i >= 0; i--) {
+    if (Date.now() - t0 > 300000) break;              // Google stops scripts after 6 minutes: run it again
+    if (!vals[i][5] || vals[i][BL_COL - 1]) continue;
+    setBlacklist(sh, from + i, vals[i][5]);
+  }
+}
+
+// Run from the editor: shows what Ozon answers for 0663323358 (should be 2-1)
+function testBlacklist() {
+  PropertiesService.getScriptProperties().deleteProperty('BL_EP');
+  const ph = '0663323358', list = blCandidates(ph);
+  list.forEach((f, i) => {
+    try { const a = f(); const r = UrlFetchApp.fetch(a[0], a[1]);
+      console.log(i + ' | ' + r.getResponseCode() + ' | ' + a[0].replace(/customers\/[^/]+\/[^/]+\//, 'customers/…/') + ' | ' + r.getContentText().replace(/\s+/g, ' ').slice(0, 200));
+    } catch (e) { console.log(i + ' | error ' + e); }
+  });
+  console.log('RÉSULTAT : ' + blacklistCheck(ph));
 }
