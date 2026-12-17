@@ -85,6 +85,7 @@ function doPost(e) {
   if (!p['الاسم'] && e && e.postData) {
     try { const j = JSON.parse(e.postData.contents); p = j.form_data || j; } catch (err) {}
   }
+  if (p && p.robot) return robotApi(p);
   if (!p._honey && p['الاسم']) {
     const sh = sheet();
     const ar = p['المنتج'] || '';
@@ -696,3 +697,88 @@ function refillBlacklist() {
 }
 
 
+
+
+// ===== AI CALL ROBOT (program on the iMac) =====
+// Script Properties: ROBOT_TOKEN = a long secret word, the same as in the robot's config.json
+// Columns: S (19) WhatsApp · T (20) Robot log
+const WA_COL = 19, ROBOT_COL = 20;
+
+function robotJson(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function robotApi(p) {
+  const tok = PropertiesService.getScriptProperties().getProperty('ROBOT_TOKEN');
+  if (!tok || p.token !== tok) return robotJson({ ok: false, error: 'bad token' });
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = sheet();
+    if (sh.getRange(1, WA_COL).getValue() !== 'WhatsApp') sh.getRange(1, WA_COL, 1, 2).setValues([['WhatsApp', 'Robot']]).setFontWeight('bold');
+    if (p.robot === 'next') return robotJson(robotNext(sh, p));
+    if (p.robot === 'result') return robotJson(robotResult(sh, p));
+    return robotJson({ ok: false, error: 'unknown action' });
+  } finally { lock.releaseLock(); }
+}
+
+// Next order to call: Statut «Nouveau», fewer than MAX tries, last try older than WAIT minutes
+function robotNext(sh, p) {
+  const maxTries = Number(p.max_tries) || 3, waitMin = Number(p.retry_minutes) || 120, minAge = Number(p.min_age_minutes) || 2;
+  const last = lastOrderRow(sh), from = Math.max(2, last - 400);
+  const v = sh.getRange(from, 1, last - from + 1, ROBOT_COL).getDisplayValues();
+  const now = Date.now();
+  for (let i = 0; i < v.length; i++) {
+    const r = v[i], row = from + i;
+    if (r[1] !== 'Nouveau' || !r[5]) continue;
+    const log = r[ROBOT_COL - 1];
+    if (/^(✅|⛔|❌|📞 transféré)/.test(log)) continue;
+    if (/^☎️ en cours/.test(log)) {                      // a call that crashed: free it after 15 min
+      const t = Date.parse((log.match(/\d{4}-\d\d-\d\d \d\d:\d\d/) || [''])[0].replace(' ', 'T') + ':00+01:00');
+      if (!(t && now - t > 15 * 60000)) continue;
+    }
+    const tries = Number((log.match(/(\d+) essai/) || [0, 0])[1]);
+    if (tries >= maxTries) continue;
+    const lt = Date.parse((log.match(/\d{4}-\d\d-\d\d \d\d:\d\d/) || [''])[0].replace(' ', 'T') + ':00+01:00');
+    if (tries && lt && now - lt < waitMin * 60000) continue;
+    const od = Date.parse(String(r[0]).replace(' ', 'T') + ':00+01:00');
+    if (od && now - od < minAge * 60000) continue;
+    const slug = (String(sh.getRange(row, 3).getFormula()).match(/\/([a-z0-9-]+)\.jpg/) || [])[1] || PROD_FR[r[3]] || '';
+    const stamp = Utilities.formatDate(new Date(), 'Africa/Casablanca', 'yyyy-MM-dd HH:mm');
+    if (!p.peek) sh.getRange(row, ROBOT_COL).setValue('☎️ en cours ' + (tries + 1) + ' essai · ' + stamp);
+    return { ok: true, order: { row: row, date: r[0], product: r[3], slug: slug, name: r[4], phone: String(r[5]).replace(/[^\d+]/g, ''),
+      city: r[6], address: r[7], details: r[8], qty: r[9], price: r[10], ville_ozon: r[OZ_CITY - 1], note: r[OZ_NOTE - 1],
+      blacklist: r[BL_COL - 1], tries: tries } };
+  }
+  return { ok: true, order: null };
+}
+
+// Result of a call: { row, outcome: answered|no_answer|busy|failed, statut, heure, exception, adresse, whatsapp, transfer, summary }
+function robotResult(sh, p) {
+  const row = Number(p.row);
+  if (!row || row < 2) return { ok: false, error: 'bad row' };
+  const stamp = Utilities.formatDate(new Date(), 'Africa/Casablanca', 'yyyy-MM-dd HH:mm');
+  const log = sh.getRange(row, ROBOT_COL).getDisplayValue();
+  const tries = Number((log.match(/(\d+) essai/) || [0, 1])[1]) || 1;
+  if (p.outcome !== 'answered') {
+    const maxTries = Number(p.max_tries) || 3;
+    if (tries >= maxTries) {
+      sh.getRange(row, 2).setValue('Pas de réponse');
+      sh.getRange(row, ROBOT_COL).setValue('⛔ ' + tries + ' essai · pas de réponse · ' + stamp);
+    } else sh.getRange(row, ROBOT_COL).setValue('📵 ' + tries + ' essai · ' + (p.outcome || 'pas de réponse') + ' · ' + stamp);
+    return { ok: true };
+  }
+  if (p.adresse) sh.getRange(row, 8).setValue(p.adresse);
+  if (p.whatsapp) sh.getRange(row, WA_COL).setNumberFormat('@').setValue(String(p.whatsapp));
+  if (p.heure) {
+    const nc = sh.getRange(row, OZ_NOTE), cur = String(nc.getValue() || '');
+    nc.setValue((cur ? cur + ' – ' : '') + (p.exception ? '⚠️ ' : '') + p.heure);
+  }
+  const summary = String(p.summary || '').slice(0, 200);
+  if (p.transfer) {
+    sh.getRange(row, ROBOT_COL).setValue('📞 transféré au patron · ' + stamp + (summary ? ' · ' + summary : ''));
+    return { ok: true };
+  }
+  const st = ['Confirmer', 'Annuler', 'Pas de réponse'].indexOf(p.statut) >= 0 ? p.statut : 'Pas de réponse';
+  sh.getRange(row, 2).setValue(st);
+  sh.getRange(row, ROBOT_COL).setValue((st === 'Confirmer' ? '✅ ' : st === 'Annuler' ? '❌ ' : '⛔ ') + 'robot · ' + stamp + (summary ? ' · ' + summary : ''));
+  if (st === 'Confirmer' && p.send_ozon !== false) { try { sendOzon(sh, row); } catch (e) { console.log('robot sendOzon: ' + e); } }
+  return { ok: true };
+}
