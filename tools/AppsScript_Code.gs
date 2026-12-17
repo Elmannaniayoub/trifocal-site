@@ -729,7 +729,7 @@ function robotNext(sh, p) {
     const r = v[i], row = from + i;
     if (r[1] !== 'Nouveau' || !r[5]) continue;
     const log = r[ROBOT_COL - 1];
-    if (/^(✅|⛔|❌|📞 transféré)/.test(log)) continue;
+    if (/^(✅|⛔|❌|📞 transféré|⏳|⚠️|🔁)/.test(log)) continue;      // done, waiting for WhatsApp, or a double order
     if (/^☎️ en cours/.test(log)) {                      // a call that crashed: free it after 15 min
       const t = Date.parse((log.match(/\d{4}-\d\d-\d\d \d\d:\d\d/) || [''])[0].replace(' ', 'T') + ':00+01:00');
       if (!(t && now - t > 15 * 60000)) continue;
@@ -743,9 +743,17 @@ function robotNext(sh, p) {
     const slug = (String(sh.getRange(row, 3).getFormula()).match(/\/([a-z0-9-]+)\.jpg/) || [])[1] || PROD_FR[r[3]] || '';
     const stamp = Utilities.formatDate(new Date(), 'Africa/Casablanca', 'yyyy-MM-dd HH:mm');
     if (!p.peek) sh.getRange(row, ROBOT_COL).setValue('☎️ en cours ' + (tries + 1) + ' essai · ' + stamp);
+    // other new orders from the same phone (double orders): one call for all of them
+    const key = String(r[5]).replace(/\D/g, '').slice(-9), dups = [];
+    for (let j = 0; j < v.length; j++) {
+      const o = v[j];
+      if (j === i || o[1] !== 'Nouveau' || String(o[5]).replace(/\D/g, '').slice(-9) !== key) continue;
+      if (/^(✅|❌|📞 transféré)/.test(o[ROBOT_COL - 1])) continue;
+      dups.push({ row: from + j, date: o[0], product: o[3], details: o[8], qty: o[9], price: o[10] });
+    }
     return { ok: true, order: { row: row, date: r[0], product: r[3], slug: slug, name: r[4], phone: String(r[5]).replace(/[^\d+]/g, ''),
       city: r[6], address: r[7], details: r[8], qty: r[9], price: r[10], ville_ozon: r[OZ_CITY - 1], note: r[OZ_NOTE - 1],
-      blacklist: r[BL_COL - 1], tries: tries } };
+      blacklist: r[BL_COL - 1], tries: tries, dups: dups } };
   }
   return { ok: true, order: null };
 }
@@ -765,20 +773,53 @@ function robotResult(sh, p) {
     } else sh.getRange(row, ROBOT_COL).setValue('📵 ' + tries + ' essai · ' + (p.outcome || 'pas de réponse') + ' · ' + stamp);
     return { ok: true };
   }
+  if (p.ville) sh.getRange(row, 7).setValue(p.ville);                 // delivered somewhere else (work, nearest Ozon city)
   if (p.adresse) sh.getRange(row, 8).setValue(p.adresse);
+  if (p.ville || p.adresse) {                                           // guess the Ozon city again; orange = choose by hand
+    const c = guessCity(sh.getRange(row, 7).getDisplayValue(), sh.getRange(row, 8).getDisplayValue()), m = sh.getRange(row, OZ_CITY);
+    if (c) m.setValue(c).setBackground('#cfe2ff'); else if (p.ville) m.setValue('').setBackground('#ffe7c2');
+  }
   if (p.whatsapp) sh.getRange(row, WA_COL).setNumberFormat('@').setValue(String(p.whatsapp));
   if (p.heure) {
     const nc = sh.getRange(row, OZ_NOTE), cur = String(nc.getValue() || '');
     nc.setValue((cur ? cur + ' – ' : '') + (p.exception ? '⚠️ ' : '') + p.heure);
   }
-  const summary = String(p.summary || '').slice(0, 200);
+  if (p.jour) {                                                         // postponed day: next to the name, for the team
+    const nm = sh.getRange(row, 5), cur = String(nm.getValue() || '');
+    if (cur.indexOf('(' + p.jour + ')') < 0) nm.setValue(cur + ' (' + p.jour + ')');
+  }
+  const summary = String(p.summary || '').slice(0, 200), tache = p.tache ? ' · 📝 ' + String(p.tache).slice(0, 150) : '';
   if (p.transfer) {
-    sh.getRange(row, ROBOT_COL).setValue('📞 transféré au patron · ' + stamp + (summary ? ' · ' + summary : ''));
+    sh.getRange(row, ROBOT_COL).setValue('📞 transféré au patron · ' + stamp + tache + (summary ? ' · ' + summary : ''));
+    return { ok: true };
+  }
+  if (p.statut === 'Attente') {                                         // waits for a WhatsApp answer (video, catalog, sister…)
+    sh.getRange(row, ROBOT_COL).setValue('⏳ attente WhatsApp · ' + stamp + tache + (summary ? ' · ' + summary : '')).setBackground('#fff3cd');
     return { ok: true };
   }
   const st = ['Confirmer', 'Annuler', 'Pas de réponse'].indexOf(p.statut) >= 0 ? p.statut : 'Pas de réponse';
   sh.getRange(row, 2).setValue(st);
-  sh.getRange(row, ROBOT_COL).setValue((st === 'Confirmer' ? '✅ ' : st === 'Annuler' ? '❌ ' : '⛔ ') + 'robot · ' + stamp + (summary ? ' · ' + summary : ''));
+  sh.getRange(row, ROBOT_COL).setValue((st === 'Confirmer' ? '✅ ' : st === 'Annuler' ? '❌ ' : '⛔ ') + 'robot · ' + stamp + tache + (summary ? ' · ' + summary : ''))
+    .setBackground(tache ? '#fff3cd' : null);
   if (st === 'Confirmer' && p.send_ozon !== false) { try { sendOzon(sh, row); } catch (e) { console.log('robot sendOzon: ' + e); } }
+  // double orders from the same phone: «both» → confirm them too, «one» → cancel the others
+  const dups = [].concat(p.dup_rows || []).map(Number).filter(x => x >= 2 && x !== row);
+  dups.forEach(d => {
+    if (sh.getRange(d, 2).getDisplayValue() !== 'Nouveau') return;
+    if (st === 'Confirmer' && p.dup_action === 'both') {
+      if (p.heure) sh.getRange(d, OZ_NOTE).setValue(sh.getRange(row, OZ_NOTE).getValue());
+      if (p.ville) sh.getRange(d, 7).setValue(p.ville);
+      if (p.adresse) sh.getRange(d, 8).setValue(p.adresse);
+      if (p.ville || p.adresse) sh.getRange(d, OZ_CITY).setValue(sh.getRange(row, OZ_CITY).getValue());
+      sh.getRange(d, 2).setValue('Confirmer');
+      sh.getRange(d, ROBOT_COL).setValue('✅ robot · ' + stamp + ' · 2ème commande (le client veut les deux)');
+      if (p.send_ozon !== false) { try { sendOzon(sh, d); } catch (e) { console.log('robot sendOzon dup: ' + e); } }
+    } else if (p.dup_action === 'one' || st === 'Annuler') {
+      sh.getRange(d, 2).setValue('Annuler');
+      sh.getRange(d, ROBOT_COL).setValue('❌ robot · ' + stamp + ' · doublon (ligne ' + row + ')');
+    } else if (st === 'Confirmer') {
+      sh.getRange(d, ROBOT_COL).setValue('⚠️ doublon de la ligne ' + row + ' · à vérifier · ' + stamp).setBackground('#fff3cd');
+    }
+  });
   return { ok: true };
 }
