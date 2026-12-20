@@ -1,19 +1,81 @@
 /* ===== Trif-Ocal site settings ===== */
-var PIXEL_ID = '1154842660370021';   // ← put your Facebook Pixel ID here, between the quotes (numbers only)
+var PIXEL_ID = '1154842660370021';        // old pixel (TRIFOCAL PERFECT): men's watches + everything else
+var WOMEN_PIXEL_ID = '3397038453837543';  // new pixel "Trifocal women" (LETITAK DIMANCHE): women's pages only
+// While the old women's campaigns still run on the old pixel, women's pages fire BOTH pixels.
+// Set to false once those old campaigns are paused: then women's pages fire only the new pixel.
+var WOMEN_ALSO_OLD = true;
 var THANK_YOU = new URL('orders-complated/', (document.currentScript && document.currentScript.src) || location.href).href;
 /* =================================== */
+
+// Women's product pages (folder names). Everything else (men's watches, men's glasses, home) stays on the old pixel.
+var WOMEN_SLUGS = [
+  // women's glasses
+  'butterfly','cateye-4','cateye-5','cateye-7','clip-chat-noir','clip-mauve','clip-rose','snow-cateye','v-sunglasses','white-square',
+  'clip-dore','clip-marron','clip-bordeaux','clip-carre-noir','clip-cateye-noir','clip-chat-dore','clip-rose-carre','clip-blanc',
+  // women's watches
+  'pearl-watch','bangle-watch','flower-watch','gold-chain-watch','gold-cuff-watch','fensir-watch','stones-red-watch','stones-white-watch','starry-watch',
+  // jewelry (necklaces, sets, hand chains, rings)
+  'champagne-set','crown-set','emerald-set','pink-set','crystal-chain','emerald-chain','butterfly-rings','leaf-rings'
+];
+function tfSlug() {
+  var q = new URLSearchParams(location.search).get('s');
+  if (/orders-complated/.test(location.pathname) && q) return q;
+  var parts = location.pathname.split('/').filter(Boolean);
+  return parts.length ? parts[0] : '';
+}
+var TF_SLUG = tfSlug();
+var TF_WOMEN = WOMEN_SLUGS.indexOf(TF_SLUG) >= 0;
+var TF_PIXELS = TF_WOMEN ? (WOMEN_ALSO_OLD ? [WOMEN_PIXEL_ID, PIXEL_ID] : [WOMEN_PIXEL_ID]) : [PIXEL_ID];
+
+// Advanced matching from the order form (saved on this phone at the last order): Meta hashes it before sending
+function tfMatch() {
+  var c = {}; try { c = JSON.parse(localStorage.getItem('tf_cust') || '{}'); } catch (e) {}
+  var m = { country: 'ma' };
+  var ph = String(c.ph || '').replace(/\D/g, '');
+  if (ph) { if (ph.indexOf('00') === 0) ph = ph.slice(2); if (ph.charAt(0) === '0') ph = '212' + ph.slice(1); if (ph.length === 9) ph = '212' + ph; m.ph = ph; }
+  var n = String(c.n || '').trim().toLowerCase().split(/\s+/);
+  if (n[0]) m.fn = n[0];
+  if (n.length > 1) m.ln = n[n.length - 1];
+  var ct = String(c.c || '').trim().toLowerCase().replace(/[^a-z\u0600-\u06ff]/g, '');
+  if (ct) m.ct = ct;
+  try { var x = localStorage.getItem('tf_xid'); if (!x) { x = 'tf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem('tf_xid', x); } m.external_id = x; } catch (e) {}
+  return m;
+}
 
 // Facebook Pixel
 if (PIXEL_ID) {
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', PIXEL_ID);
-  fbq('track', 'PageView');
+  var TF_AM = tfMatch();
+  TF_PIXELS.forEach(function (id) { fbq('init', id, TF_AM); });
+  TF_PIXELS.forEach(function (id) { fbq('trackSingle', id, 'PageView'); });
 }
-function px(ev, data) { if (window.fbq) fbq('track', ev, data || {}); }
+// Every event goes only to this page's pixel(s). eventID lets Meta de-duplicate with a server event later.
+function px(ev, data, eventID) {
+  if (!window.fbq) return;
+  TF_PIXELS.forEach(function (id) { if (eventID) fbq('trackSingle', id, ev, data || {}, { eventID: eventID }); else fbq('trackSingle', id, ev, data || {}); });
+}
+function tfContent(v) {
+  var d = { currency: 'MAD', value: v };
+  if (TF_SLUG) { d.content_ids = [TF_SLUG]; d.content_type = 'product'; d.content_name = TF_SLUG; }
+  return d;
+}
 
 document.addEventListener('DOMContentLoaded', function () {
   var page = document.body.getAttribute('data-page');
-  if (page === 'product') px('ViewContent', { currency: 'MAD', value: +(document.body.getAttribute('data-value') || 149) });
+  if (page !== 'product') return;
+  var base = +(document.body.getAttribute('data-value') || 149);
+  px('ViewContent', tfContent(base));
+  // AddToCart once, the first time she picks a color / quantity or starts filling the form
+  var added = false;
+  var add = function (e) {
+    if (added) return;
+    var f = e.target && e.target.form; if (!f || !f.action || f.action.indexOf('/macros/s/') < 0) return;
+    added = true;
+    var v = base; try { v = orderInfo(f).v; } catch (e2) {}
+    px('AddToCart', tfContent(v));
+  };
+  document.addEventListener('change', add, true);
+  document.addEventListener('focusin', add, true);
 });
 
 // Price from the hidden "الأثمنة" field and the number of colors picked
@@ -84,12 +146,14 @@ document.addEventListener('submit', function (e) {
   var btn = f.querySelector('button[type=submit]');
   if (btn) { btn.style.pointerEvents = 'none'; btn.textContent = '⏳ جاري الإرسال...'; btn.style.opacity = '.85'; btn.style.animation = 'none'; }
   var info = orderInfo(f), value = info.v;
-  px('InitiateCheckout', { currency: 'MAD', value: value });
+  var tfEid = 'ord' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  try { localStorage.setItem('tf_eid', tfEid); } catch (e4) {}
+  px('InitiateCheckout', tfContent(value), 'ic_' + tfEid);
   var done = false;
   var sl = (f.querySelector('input[name="slug"]') || {}).value || '';
   try { localStorage.setItem('tf_cust', JSON.stringify({ n: (f.querySelector('[name="الاسم"]') || {}).value || '', ph: (f.querySelector('[name="الهاتف"]') || {}).value || '', c: (f.querySelector('[name="المدينة"]') || {}).value || '', a: (f.querySelector('[name="العنوان"]') || {}).value || '', s: sl, act: f.action, t: Date.now() })); } catch (e3) {}
-  var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value + (sl ? '&s=' + encodeURIComponent(sl) : ''); };
-  var body = (function(){ var d = new URLSearchParams(new FormData(f)); d.set('العدد', info.n); d.set('الثمن', info.v); d.set('_ip', window.__tfip || ''); return d; })();
+  var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value + (sl ? '&s=' + encodeURIComponent(sl) : '') + '&e=' + tfEid; };
+  var body = (function(){ var d = new URLSearchParams(new FormData(f)); d.set('العدد', info.n); d.set('الثمن', info.v); d.set('_ip', window.__tfip || ''); d.set('_eid', tfEid); return d; })();
   // keepalive: the browser keeps sending the order even after the page changes
   try { fetch(f.action, { method: 'POST', mode: 'no-cors', body: body, keepalive: true }); }
   catch (err) { try { navigator.sendBeacon(f.action, body); } catch (e2) {} }
