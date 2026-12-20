@@ -1,9 +1,8 @@
 /* ===== Trif-Ocal site settings ===== */
 var PIXEL_ID = '1154842660370021';        // old pixel (TRIFOCAL PERFECT): men's watches + everything else
 var WOMEN_PIXEL_ID = '3397038453837543';  // new pixel "Trifocal women" (LETITAK DIMANCHE): women's pages only
-// While the old women's campaigns still run on the old pixel, women's pages fire BOTH pixels.
-// Set to false once those old campaigns are paused: then women's pages fire only the new pixel.
-var WOMEN_ALSO_OLD = true;
+// Owner's rule (Dec 20): old pixel = men's products only, new pixel = women's products only. Never both on one page.
+var WOMEN_ALSO_OLD = false;
 var THANK_YOU = new URL('orders-complated/', (document.currentScript && document.currentScript.src) || location.href).href;
 /* =================================== */
 
