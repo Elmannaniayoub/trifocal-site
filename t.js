@@ -13,6 +13,7 @@ var WOMEN_SLUGS = [
   'butterfly','cateye-4','cateye-5','cateye-7','clip-chat-noir','clip-mauve','clip-rose','snow-cateye','v-sunglasses','white-square',
   'clip-dore','clip-marron','clip-bordeaux','clip-carre-noir','clip-cateye-noir','clip-chat-dore','clip-rose-carre','clip-blanc',
   'clip-creme','clip-nude','clip-carre-dore','clip-ecaille','clip-rose-gold','clip-ronde-noire','clip-beige','clip-gris',
+  'clip-rose-poudre','clip-gris-epais','clip-noir-rose','clip-rose-zigzag','clip-noir-ecaille','clip-leopard',
   // women's watches
   'pearl-watch','bangle-watch','flower-watch','gold-chain-watch','gold-cuff-watch','fensir-watch','stones-red-watch','stones-white-watch','starry-watch',
   // jewelry (necklaces, sets, hand chains, rings)
