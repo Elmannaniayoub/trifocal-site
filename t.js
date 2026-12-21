@@ -26,6 +26,8 @@ function tfSlug() {
 }
 var TF_SLUG = tfSlug();
 var TF_WOMEN = WOMEN_SLUGS.indexOf(TF_SLUG) >= 0;
+// Robot test page (window.TF_NOPIXEL) and its thank-you page (?np=1): no pixel at all
+if (/[?&]np=1(&|$)/.test(location.search)) window.TF_NOPIXEL = 1;
 var TF_PIXELS = TF_WOMEN ? (WOMEN_ALSO_OLD ? [WOMEN_PIXEL_ID, PIXEL_ID] : [WOMEN_PIXEL_ID]) : [PIXEL_ID];
 
 // Advanced matching from the order form (saved on this phone at the last order): Meta hashes it before sending
@@ -44,7 +46,7 @@ function tfMatch() {
 }
 
 // Facebook Pixel
-if (PIXEL_ID) {
+if (PIXEL_ID && !window.TF_NOPIXEL) {
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   var TF_AM = tfMatch();
   TF_PIXELS.forEach(function (id) { fbq('init', id, TF_AM); });
@@ -52,7 +54,7 @@ if (PIXEL_ID) {
 }
 // Every event goes only to this page's pixel(s). eventID lets Meta de-duplicate with a server event later.
 function px(ev, data, eventID) {
-  if (!window.fbq) return;
+  if (!window.fbq || window.TF_NOPIXEL) return;
   TF_PIXELS.forEach(function (id) { if (eventID) fbq('trackSingle', id, ev, data || {}, { eventID: eventID }); else fbq('trackSingle', id, ev, data || {}); });
 }
 function tfContent(v) {
@@ -142,8 +144,8 @@ document.addEventListener('submit', function (e) {
   var f = e.target;
   if (!f.action || f.action.indexOf('/macros/s/') < 0) return;
   e.preventDefault();
-  if (window.__tfblocked || Date.now() - lastOrder() < ORDER_GAP) { blockedBox(); return; }
-  markOrder();
+  if (window.__tfblocked || (!window.TF_TEST && Date.now() - lastOrder() < ORDER_GAP)) { blockedBox(); return; }
+  if (!window.TF_TEST) markOrder();
   var btn = f.querySelector('button[type=submit]');
   if (btn) { btn.style.pointerEvents = 'none'; btn.textContent = '⏳ جاري الإرسال...'; btn.style.opacity = '.85'; btn.style.animation = 'none'; }
   var info = orderInfo(f), value = info.v;
@@ -153,7 +155,7 @@ document.addEventListener('submit', function (e) {
   var done = false;
   var sl = (f.querySelector('input[name="slug"]') || {}).value || '';
   try { localStorage.setItem('tf_cust', JSON.stringify({ n: (f.querySelector('[name="الاسم"]') || {}).value || '', ph: (f.querySelector('[name="الهاتف"]') || {}).value || '', c: (f.querySelector('[name="المدينة"]') || {}).value || '', a: (f.querySelector('[name="العنوان"]') || {}).value || '', s: sl, act: f.action, t: Date.now() })); } catch (e3) {}
-  var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value + (sl ? '&s=' + encodeURIComponent(sl) : '') + '&e=' + tfEid; };
+  var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value + (sl ? '&s=' + encodeURIComponent(sl) : '') + '&e=' + tfEid + (window.TF_NOPIXEL ? '&np=1' : ''); };
   var body = (function(){ var d = new URLSearchParams(new FormData(f)); d.set('العدد', info.n); d.set('الثمن', info.v); d.set('_ip', window.__tfip || ''); d.set('_eid', tfEid); return d; })();
   // keepalive: the browser keeps sending the order even after the page changes
   try { fetch(f.action, { method: 'POST', mode: 'no-cors', body: body, keepalive: true }); }
