@@ -102,7 +102,7 @@ function doPost(e) {
     const digits = String(p['الهاتف'] || '').replace(/\D/g, '').slice(-9);
     const last = lastOrderRow(sh);   // last row with a date in column A (the WhatsApp formulas fill the columns down to the bottom)
     // an extra item added on the thank-you page (-30% offer) is allowed even with the same phone
-    if (digits && last > 1 && !p._upsell) {
+    if (digits && last > 1 && !p._upsell && String(p['produit'] || '').indexOf('TEST') !== 0) {   // robot test page orders: no 12 h limit
       const from = Math.max(2, last - 300);
       const rows = sh.getRange(from, 1, last - from + 1, 6).getDisplayValues();
       const cutoff = Date.now() - 12 * 3600 * 1000;
