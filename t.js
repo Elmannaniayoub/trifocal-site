@@ -1,6 +1,8 @@
 /* ===== Trif-Ocal site settings ===== */
 var PIXEL_ID = '1154842660370021';        // old pixel (TRIFOCAL PERFECT): men's watches + everything else
 var WOMEN_PIXEL_ID = '3397038453837543';  // new pixel "Trifocal women" (LETITAK DIMANCHE): women's pages only
+var BOBO_PIXEL_ID = '1379748027000032';   // pixel "romova" (BOBO ad account): the 4 men's clip glasses only (owner, Dec 22)
+var BOBO_SLUGS = ['clip-noir-homme','clip-bleu-homme','clip-sans-cadre-homme','clip-3en1-homme'];
 // Owner's rule (Dec 20): old pixel = men's products only, new pixel = women's products only. Never both on one page.
 var WOMEN_ALSO_OLD = false;
 var THANK_YOU = new URL('orders-complated/', (document.currentScript && document.currentScript.src) || location.href).href;
@@ -28,7 +30,8 @@ var TF_SLUG = tfSlug();
 var TF_WOMEN = WOMEN_SLUGS.indexOf(TF_SLUG) >= 0;
 // Robot test page (window.TF_NOPIXEL) and its thank-you page (?np=1): no pixel at all
 if (/[?&]np=1(&|$)/.test(location.search)) window.TF_NOPIXEL = 1;
-var TF_PIXELS = TF_WOMEN ? (WOMEN_ALSO_OLD ? [WOMEN_PIXEL_ID, PIXEL_ID] : [WOMEN_PIXEL_ID]) : [PIXEL_ID];
+var TF_BOBO = BOBO_SLUGS.indexOf(TF_SLUG) >= 0;
+var TF_PIXELS = TF_BOBO ? [BOBO_PIXEL_ID] : TF_WOMEN ? (WOMEN_ALSO_OLD ? [WOMEN_PIXEL_ID, PIXEL_ID] : [WOMEN_PIXEL_ID]) : [PIXEL_ID];
 
 // Advanced matching from the order form (saved on this phone at the last order): Meta hashes it before sending
 function tfMatch() {
