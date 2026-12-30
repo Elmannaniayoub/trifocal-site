@@ -157,7 +157,45 @@ body{color:#f1f1f1}
 .chip.c3,.btn,.go,.sticky a{color:#0b0820!important}
 .btn,.go,.sticky a{color:#141a08!important}
 </style>
-</head><body data-page="product">
+<!--FX--><style>
+:root{--bg:#120b05;--glass:rgba(30,20,10,.48);--line:rgba(224,178,94,.32);--glow:rgba(255,170,60,.25);--ac:#e0b25e}
+html,body{background:#120b05!important}
+#scn{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:2;padding:0 16px}
+.sticky{z-index:60;background:rgba(10,6,2,.8)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hud{position:fixed;top:6px;left:8px;z-index:1;font:600 10px/1 ui-monospace,monospace;color:rgba(224,178,94,.75);letter-spacing:1px;direction:ltr;pointer-events:none}
+.cmpx{position:fixed;right:-34px;bottom:120px;width:150px;height:150px;z-index:1;opacity:.55;pointer-events:none;background:url(../img/fx/compass.svg) center/contain no-repeat;filter:drop-shadow(0 0 14px rgba(255,170,60,.35))}
+.cmpx .nd{position:absolute;left:50%;top:50%;width:10px;height:120px;margin:-60px 0 0 -5px;background:linear-gradient(#e2412c 0 50%,#e8d2a0 50% 100%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.card,.ben div,.steps,.faq details,.qc .col2{background:var(--glass)!important;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-color:var(--line)!important}
+.card{box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,220,160,.08)!important}
+.fi{background:rgba(0,0,0,.42)!important;border-color:var(--line)!important}
+.hero{position:relative;transform-style:preserve-3d;will-change:transform;border:1px solid var(--line)!important;box-shadow:0 22px 70px var(--glow),0 0 0 1px rgba(0,0,0,.4)!important;overflow:hidden}
+.hero img{animation:kb 14s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.06)}}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,230,180,.28) 48%,transparent 60%);transform:translateX(-120%);animation:gl 5.5s ease-in-out 1s infinite;pointer-events:none}
+@keyframes gl{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
+.rk{position:absolute;width:26px;height:26px;border:2px solid rgba(240,190,100,.85);z-index:3;animation:rk 2.4s ease-in-out infinite;pointer-events:none}
+.rk.a{top:10px;right:10px;border-left:0;border-bottom:0}.rk.b{bottom:10px;left:10px;border-right:0;border-top:0}
+.rk.c{top:10px;left:10px;border-right:0;border-bottom:0;display:none}
+@keyframes rk{50%{opacity:.35;transform:scale(.85)}}
+.h:before{content:"";display:block;height:2px;width:calc(var(--ln,1)*70%);margin:0 auto 16px;background:linear-gradient(90deg,transparent,var(--ac),transparent);box-shadow:0 0 12px var(--ac)}
+.h h2 span,.more,.price b,.qc small,.faq summary:after{color:var(--ac)!important}
+.h h2{text-shadow:0 2px 18px rgba(0,0,0,.85)}
+.price{background:rgba(0,0,0,.72)!important;border-color:var(--ac)!important}
+.chip.c3,.steps b{background:var(--ac)!important;color:#111!important}
+.btn,.go,.sticky a{position:relative;overflow:hidden;background:linear-gradient(100deg,#f6dc9a,#d9a44a 50%,#9c6a2c)!important;color:#1a1006!important;box-shadow:0 12px 30px var(--glow)!important;animation:br 2.2s ease-in-out infinite}
+.btn:after,.go:after,.sticky a:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:sh 2.8s ease-in-out infinite}
+@keyframes sh{0%{left:-60%}55%,100%{left:130%}}
+@keyframes br{50%{box-shadow:0 12px 44px rgba(255,180,70,.55)}}
+.sticky a span{background:rgba(0,0,0,.75)!important;color:var(--ac)!important}
+.ben div{overflow:hidden}.ben img{border-radius:12px;will-change:transform}
+.proof{position:relative;overflow:hidden;border-radius:16px}.proof .scan{position:absolute;left:0;right:0;height:3px;background:#ffd08a;box-shadow:0 0 18px 6px rgba(255,190,90,.7);z-index:2}
+.real{position:relative}.real video{border-radius:14px;box-shadow:0 14px 40px var(--glow)}
+.real .br{position:absolute;top:-4px;width:24px;height:24px;border:2px solid var(--ac);z-index:2}
+.real .b1{right:6px;border-left:0;border-bottom:0}.real .b2{left:6px;border-right:0;border-bottom:0}
+.steps b{box-shadow:0 0 0 3px rgba(0,0,0,.4),0 0 16px rgba(255,180,70,.5)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><!--/FX--></head><body data-page="product"><!--FX--><canvas id="scn"></canvas><div class="hud"></div><div class="cmpx"><div class="nd"></div></div><!--/FX-->
 
 <div class="wrap"><div class="tf-pk" id="order"><form action="https://script.google.com/macros/s/AKfycbyZqEClmS7FjhlY4qy6xOH4J3c1-ZdD7uYYAQ2Y-Swn9dBIeH88DzP36v_nhFP2EzfGtg/exec" method="POST" accept-charset="UTF-8">
 <input type="hidden" name="المنتج" value="الساعة العسكرية بأربعة وجوه">
@@ -166,14 +204,14 @@ body{color:#f1f1f1}
 <input type="hidden" name="الأثمنة" value="1 = 179 درهم">
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 
-<div class="hero"><img src="../img/military-watch/hero.jpg" alt="الساعة العسكرية بأربعة وجوه">
+<div class="hero"><span class="rk a"></span><span class="rk b"></span><img src="../img/military-watch/hero.jpg?v=3" alt="الساعة العسكرية بأربعة وجوه">
 <span class="chip c3">⌚ جربها قبل ما تخلصها</span>
 <div class="price"><b><span class="n">179</span> <small>درهم</small></b><span>التوصيل فابور • جربها قبل ما تخلصها</span></div></div>
 
 <input type="radio" class="tf-rd" name="الكمية" id="q1" value="ساعة وحدة = 179 درهم" checked>
 
 <div class="card">
-<div class="qc"><label for="q1" class="col2 c-q1" style="grid-column:1/-1"><i>✓</i><img src="../img/military-watch/thumb.jpg" alt=""><b>ساعة وحدة</b><small>179 درهم</small></label></div>
+<div class="qc"><label for="q1" class="col2 c-q1" style="grid-column:1/-1"><i>✓</i><img src="../img/military-watch/thumb.jpg?v=3" alt=""><b>ساعة وحدة</b><small>179 درهم</small></label></div>
 <h3>عمر المعلومات ديالك باش توصلك</h3>
 <div class="f"><i>👤</i><input class="fi" type="text" name="الاسم" required placeholder="السمية"></div>
 <div class="f"><i>📞</i><input class="fi" type="tel" inputmode="tel" name="الهاتف" required pattern="[0-9+ ]{9,16}" title="دخل رقم الهاتف، مثلا 0612345678" placeholder="رقم الهاتف"></div>
@@ -187,7 +225,7 @@ body{color:#f1f1f1}
 
 <div class="more">👇 تفاصيل أكثر</div>
 <div class="bf">
-<div class="h"><h2>الساعة <span>العسكرية</span> 🪖</h2><p>أربعة ديال الوجوه • 179 درهم، والتوصيل فابور</p></div> <div class="ben"><div><img src="../img/military-watch/b0.jpg" alt="" loading="lazy"><b>🧭 أربعة ديال الوجوه</b><p>فساعة وحدة</p></div><div><img src="../img/military-watch/b1.jpg" alt="" loading="lazy"><b>🪖 ستيل عسكري</b><p>للي بغا ساعة ماشي بحال الناس</p></div><div><img src="../img/military-watch/b2.jpg" alt="" loading="lazy"><b>⌚ كبيرة وكتبان</b><p>كتحس بيها فيدك</p></div><div><img src="../img/military-watch/b3.jpg" alt="" loading="lazy"><b>🟫 حزام جلد</b><p>مريح ومزيان</p></div></div> <div class="h"><h2>ساعة <span>ماشي</span> بحال الناس 🔥</h2><p>كلشي كيسولك عليها</p></div> <div class="proof"><img src="../img/military-watch/proof.jpg" alt="" loading="lazy"><b>ساعة حقيقية، تصوير حقيقي 📱</b></div>  <div class="h"><h2>كيفاش <span>كتطلب</span>؟</h2></div>
+<div class="h"><h2>الساعة <span>العسكرية</span> 🪖</h2><p>أربعة ديال الوجوه • 179 درهم، والتوصيل فابور</p></div> <div class="ben"><div><img src="../img/military-watch/b0.jpg" alt="" loading="lazy"><b>🧭 أربعة ديال الوجوه</b><p>فساعة وحدة</p></div><div><img src="../img/military-watch/b1.jpg" alt="" loading="lazy"><b>🪖 ستيل عسكري</b><p>للي بغا ساعة ماشي بحال الناس</p></div><div><img src="../img/military-watch/b2.jpg" alt="" loading="lazy"><b>⌚ كبيرة وكتبان</b><p>كتحس بيها فيدك</p></div><div><img src="../img/military-watch/b3.jpg" alt="" loading="lazy"><b>🖤 حزام جلد كحل</b><p>مريح ومزيان</p></div></div> <div class="h"><h2>ساعة <span>ماشي</span> بحال الناس 🔥</h2><p>كلشي كيسولك عليها</p></div> <div class="proof"><div class="scan"></div><img src="../img/military-watch/proof.jpg" alt="" loading="lazy"><b>ساعة حقيقية، تصوير حقيقي 📱</b></div>  <div class="h"><h2>كيفاش <span>كتطلب</span>؟</h2></div>
 <div class="steps">
 <div><b>1</b>عمر الفورمولير بسميتك ونمرتك</div>
 <div><b>2</b>كنعيطو ليك باش نأكدو الطلب</div>
@@ -195,7 +233,7 @@ body{color:#f1f1f1}
 <div><b>4</b>جربها قدام الموزع، وعاد خلص</div>
 </div>
 
-<div class="real"><h2>📸 الساعة الحقيقية فاليد</h2><p>فيديو حقيقي ماشي معدل، باش تشوف الحجم والتفاصيل</p><video src="../img/military-watch/real1.mp4" poster="../img/military-watch/real1-poster.jpg" autoplay muted loop playsinline controls preload="metadata"></video></div>
+<div class="real"><i class="br b1"></i><i class="br b2"></i><h2>📸 الساعة الحقيقية فاليد</h2><p>فيديو حقيقي ماشي معدل، باش تشوف الحجم والتفاصيل</p><video src="../img/military-watch/real1.mp4" poster="../img/military-watch/real1-poster.jpg" autoplay muted loop playsinline controls preload="metadata"></video></div>
 <div class="h"><h2>أسئلة <span>كتطرح</span></h2></div>
 <div class="faq">
 <details><summary>واش نقدر نجربها قبل ما نخلص؟</summary><p>إيه، كتجربها قدام الموزع. إلا عجباتك خلص، إلا ما عجباتكش رجعها.</p></details>
@@ -212,4 +250,4 @@ body{color:#f1f1f1}
 (function(){var f=document.querySelector('#order .card'),s=document.getElementById('stk');if(!f||!s||!('IntersectionObserver' in window))return;
 var seen=false;new IntersectionObserver(function(e){var r=e[0];if(r.isIntersecting){seen=true;s.classList.remove('on')}else if(seen||r.boundingClientRect.top<0){s.classList.toggle('on',r.boundingClientRect.top<0)}}).observe(f)})();
 </script>
-</body></html>
+<!--FX--><script src="../js/gsap.min.js"></script><script src="../js/ScrollTrigger.min.js"></script><script src="../js/mil.js?v=1"></script><!--/FX--></body></html>
