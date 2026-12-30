@@ -4,7 +4,7 @@ S.mi=[];for(var i=0;i<16;i++)S.mi.push({x:Math.random()*W,y:Math.random()*H,s:1+
 S.ob=[];for(i=0;i<22;i++)S.ob.push({x:Math.random()*W,y:Math.random()*H,s:.3+Math.random()*.8,v:.15+Math.random()*.4,p:Math.random()*9});
 S.sk=[];for(i=0;i<40;i++)S.sk.push({x:Math.random()*W,y:Math.random()*H,p:Math.random()*9,s:.5+Math.random()*1.5})},
 function(S){var c=S.cx,W=S.W,H=S.H,t=S.t,tx=S.tx,ty=S.ty,sp=S.sp;
-var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1424');g.addColorStop(.6,'#050a14');g.addColorStop(1,'#03060c');c.fillStyle=g;c.fillRect(0,0,W,H);
+if(!S.drawBG(.42,0)){var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1424');g.addColorStop(.6,'#050a14');g.addColorStop(1,'#03060c');c.fillStyle=g;c.fillRect(0,0,W,H)}
 c.globalCompositeOperation='lighter';var br=.75+Math.sin(t*.9)*.25;c.globalAlpha=br;c.drawImage(S.halo,W/2-300-tx*15,H*.05-ty*10,600,600);c.globalAlpha=1;
 /* mist parts as you scroll */
 S.mi.forEach(function(m,i){m.x+=m.v+Math.sin(t*.3+m.p)*.3;if(m.x>W+300)m.x=-300;var s=180*m.s,side=(m.x<W/2?-1:1)*sp*120;
