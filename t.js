@@ -3,6 +3,8 @@ var PIXEL_ID = '1154842660370021';        // old pixel (TRIFOCAL PERFECT): men's
 var WOMEN_PIXEL_ID = '3397038453837543';  // new pixel "Trifocal women" (LETITAK DIMANCHE): women's pages only
 var MEN_CLIP_PIXEL_ID = '1431806258339522';   // pixel "SJDIDA" (LESSSJDIDA ad account): the 4 men's clip glasses only (owner, Dec 22; was BOBO romova)
 var MEN_CLIP_SLUGS = ['clip-noir-homme','clip-bleu-homme','clip-sans-cadre-homme','clip-3en1-homme'];
+var SETS_PIXEL_ID = '1981322409890248';      // the 3 ensemble sites only: /crown/ /green/ /golden/ (owner, Dec 31)
+var SETS_SLUGS = ['crown','green','golden'];
 // Owner's rule (Dec 20): old pixel = men's products only, new pixel = women's products only. Never both on one page.
 var WOMEN_ALSO_OLD = false;
 var THANK_YOU = new URL('orders-complated/', (document.currentScript && document.currentScript.src) || location.href).href;
@@ -31,7 +33,8 @@ var TF_WOMEN = WOMEN_SLUGS.indexOf(TF_SLUG) >= 0;
 // Robot test page (window.TF_NOPIXEL) and its thank-you page (?np=1): no pixel at all
 if (/[?&]np=1(&|$)/.test(location.search)) window.TF_NOPIXEL = 1;
 var TF_MENCLIP = MEN_CLIP_SLUGS.indexOf(TF_SLUG) >= 0;
-var TF_PIXELS = TF_MENCLIP ? [MEN_CLIP_PIXEL_ID] : TF_WOMEN ? (WOMEN_ALSO_OLD ? [WOMEN_PIXEL_ID, PIXEL_ID] : [WOMEN_PIXEL_ID]) : [PIXEL_ID];
+var TF_SETS = SETS_SLUGS.indexOf(TF_SLUG) >= 0;
+var TF_PIXELS = TF_SETS ? [SETS_PIXEL_ID] : TF_MENCLIP ? [MEN_CLIP_PIXEL_ID] : TF_WOMEN ? (WOMEN_ALSO_OLD ? [WOMEN_PIXEL_ID, PIXEL_ID] : [WOMEN_PIXEL_ID]) : [PIXEL_ID];
 
 // Advanced matching from the order form (saved on this phone at the last order): Meta hashes it before sending
 function tfMatch() {
@@ -157,8 +160,9 @@ document.addEventListener('submit', function (e) {
   px('InitiateCheckout', tfContent(value), 'ic_' + tfEid);
   var done = false;
   var sl = (f.querySelector('input[name="slug"]') || {}).value || '';
+  var pg = TF_SETS ? TF_SLUG : sl;   // the thank-you page picks the pixel from the page, the sheet keeps the product slug
   try { localStorage.setItem('tf_cust', JSON.stringify({ n: (f.querySelector('[name="الاسم"]') || {}).value || '', ph: (f.querySelector('[name="الهاتف"]') || {}).value || '', c: (f.querySelector('[name="المدينة"]') || {}).value || '', a: (f.querySelector('[name="العنوان"]') || {}).value || '', s: sl, act: f.action, t: Date.now() })); } catch (e3) {}
-  var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value + (sl ? '&s=' + encodeURIComponent(sl) : '') + '&e=' + tfEid + (window.TF_NOPIXEL ? '&np=1' : ''); };
+  var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value + (pg ? '&s=' + encodeURIComponent(pg) : '') + '&e=' + tfEid + (window.TF_NOPIXEL ? '&np=1' : ''); };
   var body = (function(){ var d = new URLSearchParams(new FormData(f)); d.set('العدد', info.n); d.set('الثمن', info.v); d.set('_ip', window.__tfip || ''); d.set('_eid', tfEid); return d; })();
   // keepalive: the browser keeps sending the order even after the page changes
   try { fetch(f.action, { method: 'POST', mode: 'no-cors', body: body, keepalive: true }); }
