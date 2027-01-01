@@ -201,6 +201,15 @@ box-shadow:inset 0 4px 3px rgba(255,255,255,.95),inset 0 -8px 14px rgba(170,130,
 .tf-pk .tf-card{background:url(../../img/cozy/cushion_panel.png) center/100% 100% no-repeat;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;border-radius:0;padding:64px 44px 60px;margin:22px 4px 0;filter:drop-shadow(0 22px 26px rgba(30,18,8,.5))}
 .tf-pk .tf-card:before,.tf-pk .tf-card:after{display:none}
 .tf-pk .tf-fi{margin-bottom:14px}
+
+/* V6: painted field + painted button (9-slice so the round ends never stretch) */
+.tf-pk .tf-fi{background:none;box-shadow:none;border-style:solid;border-width:20px 30px;border-image:url(../../img/cozy/field.png) 110 136 fill / 20px 30px stretch;border-radius:0;padding:4px 4px;min-height:60px;font-size:18px;color:#4a3420;margin-bottom:12px}
+.tf-pk .tf-fi:focus{transform:scale(1.02);box-shadow:none;background:none;filter:drop-shadow(0 0 10px rgba(255,196,110,.9))}
+.tf-pk .tf-btn{background:none;box-shadow:none;border-style:solid;border-width:26px 44px 32px;border-image:url(../../img/cozy/button.png) 120 150 140 fill / 26px 44px 32px stretch;border-radius:0;padding:0;min-height:74px;font-size:23px;color:#fff;text-shadow:0 2px 0 #b2480e,0 0 8px rgba(120,40,0,.5);filter:drop-shadow(0 10px 14px rgba(120,55,10,.45))}
+.tf-pk .tf-btn:before{display:none}
+.tf-pk .tf-btn:active{transform:translateY(4px) scale(.98)}
+.tf-pk .tf-btn{animation:btnb 1.8s ease-in-out infinite}@keyframes btnb{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.tf-pk .tf-btn{font-size:20px;white-space:nowrap}.tf-pk .tf-fi{font-size:16px}.tf-pk .tf-card{padding-left:36px;padding-right:36px}
 </style>
 <script src="../../t.js"></script>
 </head><body data-page="product" data-value="199"><div class="bg"><i></i></div><div class="dust"></div><div class="glow"></div><div class="wrap">
