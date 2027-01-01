@@ -126,6 +126,61 @@ body{background:#2b221b}
 .rs .pic{border:6px solid #f8f1e6}
 .rs .ans,.rs .st .n{background:radial-gradient(circle at 50% 0%,#ffe1ad,#e7a45e 55%,#b9713c)}
 .rs .ft h3:before{color:var(--acc2)}
+
+/* ===== V2: BE INSIDE THE ROOM ===== */
+.wrap{max-width:560px}
+.brand{position:absolute;top:0;left:0;right:0;z-index:5;padding-top:14px}
+.tf-pk{padding:0 0 20px}
+.tf-pk .tf-pic{border:0;border-radius:0;box-shadow:none;margin:0 0 -70px;position:relative}
+.tf-pk .tf-pic img{width:100%;height:100vh;max-height:860px;object-fit:cover;object-position:50% 60%}
+.tf-pk .tf-pic:after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(180deg,transparent,rgba(43,34,27,.0) 30%,rgba(60,46,36,.55) 75%,rgba(60,46,36,.75));pointer-events:none}
+.tf-pk .tf-pr{top:64px;background:none;border:0;outline:0;box-shadow:none;color:#fff8ee;padding:0;text-shadow:0 2px 18px rgba(90,55,25,.7),0 0 30px rgba(255,210,150,.5)}
+.tf-pk .tf-pr b{font-family:"El Messiri",Cairo,serif;font-size:40px}
+.tf-pk .tf-pr small{color:#ffe3b8;font-size:16px;margin-top:2px}
+.tf-pk .tf-tags{bottom:96px;z-index:2}
+.tf-pk .tf-tags span{background:rgba(255,248,236,.18);color:#fff8ee;border:1px solid rgba(255,248,236,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tf-pk .tf-hint{position:relative;z-index:3;background:none;box-shadow:none;color:#fff8ee;font-family:"El Messiri",Cairo,serif;font-size:19px;text-shadow:0 2px 10px rgba(60,35,15,.7)}
+.tf-pk .tf-qs{position:relative;z-index:3;padding:0 14px;gap:14px}
+.tf-pk .tf-q{border-radius:42% 42% 40% 40%/48% 48% 44% 44%;background:url(../../img/cozy/knit_cream.jpg) center/120px;padding:22px 6px 20px}
+.tf-pk #q1:checked~.tf-fw .tf-l1,.tf-pk #q2:checked~.tf-fw .tf-l2{background:url(../../img/cozy/knit_cream.jpg) center/120px}
+/* form = a real pillow lying in the room */
+.tf-pk .tf-card{margin:26px 12px 0;padding:44px 28px 34px;border-radius:70px/60px;background:url(../../img/cozy/knit_cream.jpg) center/190px;box-shadow:inset 0 -26px 46px rgba(95,70,48,.5),inset 0 22px 40px rgba(255,255,255,.55),inset 22px 0 40px rgba(95,70,48,.18),inset -22px 0 40px rgba(95,70,48,.18),0 30px 50px rgba(30,20,12,.55)}
+.tf-pk .tf-card:before{inset:14px;border-radius:58px/50px;border:2px dashed rgba(120,95,70,.45)}
+.tf-pk .tf-fi{background:transparent;border:0;border-bottom:2px dashed rgba(110,85,60,.55);border-radius:0;box-shadow:none;padding:12px 6px 8px;font-size:18px;font-weight:700;color:#3a2e25;margin-bottom:8px}
+.tf-pk .tf-fi::placeholder{color:#6f5c4b;font-weight:600}
+.tf-pk .tf-fi:focus{box-shadow:none;border-bottom:2px solid #b07a4f;background:rgba(255,246,230,.45);border-radius:10px 10px 0 0}
+.tf-pk .tf-btn{margin-top:14px}
+.tf-pk .tf-note{color:#4a3b30}
+.more{background:none;box-shadow:none;color:#fff8ee;text-shadow:0 2px 10px rgba(60,35,15,.8);font-family:"El Messiri",Cairo,serif;font-size:19px}
+/* details: no white boxes, text sits in the warm room */
+.rs .h{background:radial-gradient(ellipse at center,rgba(50,36,26,.55),rgba(50,36,26,.0) 75%);border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.rs .h h2{color:#fff8ee;text-shadow:0 2px 14px rgba(40,25,12,.8)}
+.rs .h p{color:#f3e6d4;text-shadow:0 1px 8px rgba(40,25,12,.9)}
+.rs .pic{border:0;border-radius:26px;box-shadow:0 24px 50px rgba(30,20,12,.55)}
+.rs .glass,.rs .three div,.rs .wa{background:rgba(250,244,234,.82)}
+
+/* V2 fixes: full hero photo, readable pillows */
+.tf-pk .tf-pic img{height:auto;max-height:none;object-fit:initial}
+.tf-pk .tf-pic{margin-bottom:-40px}
+.tf-pk .tf-tags{bottom:60px}
+.tf-pk .tf-q,.tf-pk #q1:checked~.tf-fw .tf-l1,.tf-pk #q2:checked~.tf-fw .tf-l2{background:linear-gradient(rgba(248,241,229,.78),rgba(248,241,229,.78)),url(../../img/cozy/knit_cream.jpg) center/220px}
+.tf-pk .tf-q em{color:#8a5a35}
+.tf-pk .tf-card{background:linear-gradient(rgba(247,240,228,.74),rgba(247,240,228,.74)),url(../../img/cozy/knit_cream.jpg) center/240px}
+.tf-pk .tf-fi{color:#2e241c}
+.tf-pk .tf-fi::placeholder{color:#5e4c3d}
+
+/* V3: no fabric — warm frosted glass so the room shows through */
+.tf-pk .tf-pic img{-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}.tf-pk .tf-pic:after{display:none}
+.tf-pk .tf-q,.tf-pk #q1:checked~.tf-fw .tf-l1,.tf-pk #q2:checked~.tf-fw .tf-l2{background:rgba(255,249,240,.42);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(255,255,255,.55);border-radius:28px;box-shadow:0 14px 30px rgba(40,26,14,.28)}
+.tf-pk .tf-q b,.tf-pk .tf-q strong{color:#3a2b20}.tf-pk .tf-q span{color:#6b5644}.tf-pk .tf-q em{color:#8a5a35}
+.tf-pk #q1:checked~.tf-fw .tf-l1,.tf-pk #q2:checked~.tf-fw .tf-l2{background:rgba(255,236,204,.62);border-color:#f4c98a;box-shadow:0 0 0 2px #f4c98a,0 0 28px rgba(244,201,138,.7),0 14px 30px rgba(40,26,14,.28)}
+.tf-pk .tf-card{background:rgba(255,249,240,.4);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);border:1px solid rgba(255,255,255,.55);border-radius:34px;padding:26px 20px 22px;box-shadow:0 24px 50px rgba(40,26,14,.35)}
+.tf-pk .tf-card:before{display:none}
+.tf-pk .tf-fi{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-bottom:1px solid rgba(255,255,255,.9);border-radius:16px;padding:13px 16px;font-weight:600;color:#2e241c;box-shadow:0 2px 8px rgba(60,40,20,.08);margin-bottom:11px}
+.tf-pk .tf-fi::placeholder{color:#7a6652;font-weight:500}
+.tf-pk .tf-fi:focus{background:#fffaf2;border-color:#f4c98a;border-radius:16px;box-shadow:0 0 0 3px rgba(244,201,138,.55)}
+.tf-pk .tf-note{color:#3a2b20}
+.rs .glass,.rs .three div,.rs .wa{background:rgba(255,249,240,.5);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.55)}
 </style>
 <script src="../../t.js"></script>
 </head><body data-page="product" data-value="199"><div class="bg"><i></i></div><div class="dust"></div><div class="glow"></div><div class="wrap">
