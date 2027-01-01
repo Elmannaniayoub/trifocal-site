@@ -17,12 +17,12 @@ body{background:var(--bg);color:var(--ink);min-height:100vh;font-family:"Cairo",
 /* first screen: glasses, price, quantity, form, button */
 .tf-pk{direction:rtl;text-align:right;padding:0 12px 14px}.tf-pk *{margin:0}
 .tf-pk .tf-pic{position:relative;margin:0 -12px;height:67.8vw;max-height:352px;overflow:visible}
-.tf-pk .tf-pic img{display:block;width:100%;height:auto;aspect-ratio:6/5;object-fit:cover;-webkit-mask-image:linear-gradient(#000 76%,rgba(0,0,0,.42) 83%,rgba(0,0,0,.1) 91%,transparent);mask-image:linear-gradient(#000 76%,rgba(0,0,0,.42) 83%,rgba(0,0,0,.1) 91%,transparent)}
+.tf-pk .tf-pic img{pointer-events:none;display:block;width:100%;height:auto;aspect-ratio:6/5;object-fit:cover;-webkit-mask-image:linear-gradient(#000 76%,rgba(0,0,0,.42) 83%,rgba(0,0,0,.1) 91%,transparent);mask-image:linear-gradient(#000 76%,rgba(0,0,0,.42) 83%,rgba(0,0,0,.1) 91%,transparent)}
 .brand{position:absolute;top:7px;left:0;right:0;z-index:2;text-align:center;direction:ltr;font-weight:800;font-size:13px;letter-spacing:3px;line-height:1.2;color:var(--brand);text-shadow:0 0 8px var(--halo),0 0 3px var(--halo)}
 .tf-pk .tf-pr{position:relative;display:flex;align-items:baseline;justify-content:center;gap:12px;height:36px;line-height:34px;white-space:nowrap;text-shadow:0 0 10px var(--bg),0 0 4px var(--bg)}
 .tf-pk .tf-pr b{font-size:26px;font-weight:900;color:var(--ink)}.tf-pk .tf-pr small{font-size:16.5px;font-weight:800;color:var(--acc)}
 .tf-pk .tf-rd{position:absolute;opacity:0;pointer-events:none}
-.tf-pk .tf-qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.tf-pk .tf-qs{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
 .tf-pk .tf-q{display:flex;align-items:center;justify-content:center;gap:5px;height:46px;border:1.5px solid var(--hair);border-radius:13px;background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;line-height:1}
 .tf-pk .tf-q b{font-size:14px;font-weight:700}.tf-pk .tf-q strong{font-size:21px;font-weight:900}.tf-pk .tf-q span{font-size:12.5px;font-weight:700}
 .tf-pk #q1:checked~.tf-fw .tf-l1,.tf-pk #q2:checked~.tf-fw .tf-l2{border-color:var(--acc);background:var(--on);box-shadow:inset 0 0 0 1px var(--acc)}
