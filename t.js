@@ -3,8 +3,8 @@ var PIXEL_ID = '1154842660370021';        // old pixel (TRIFOCAL PERFECT): men's
 var WOMEN_PIXEL_ID = '3397038453837543';  // new pixel "Trifocal women" (LETITAK DIMANCHE): women's pages only
 var MEN_CLIP_PIXEL_ID = '1431806258339522';   // pixel "SJDIDA" (LESSSJDIDA ad account): the 4 men's clip glasses only (owner, Dec 22; was BOBO romova)
 var MEN_CLIP_SLUGS = ['clip-noir-homme','clip-bleu-homme','clip-sans-cadre-homme','clip-3en1-homme'];
-var SETS_PIXEL_ID = '1981322409890248';      // the 3 ensemble sites only: /crown/ /green/ /golden/ (owner, Dec 31)
-var SETS_SLUGS = ['crown','green','golden'];
+var SETS_PIXEL_ID = '1981322409890248';      // pour elle jewelry sites only: /crown/ /green/ /golden/ (Dec 31) /pink/ /crystal/ /emerald/ /leaves/ (Jan 1)
+var SETS_SLUGS = ['crown','green','golden','pink','crystal','emerald','leaves'];
 // Owner's rule (Dec 20): old pixel = men's products only, new pixel = women's products only. Never both on one page.
 var WOMEN_ALSO_OLD = false;
 var THANK_YOU = new URL('orders-complated/', (document.currentScript && document.currentScript.src) || location.href).href;
