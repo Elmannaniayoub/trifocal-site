@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=El+Messiri:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#170c07;--glow:#4a2713;--ink:#fbf6ed;--acc:#e7c48c;--muted:#cabead;--card:rgba(20,10,6,0.66);--on:rgba(109,74,46,0.72);--hair:rgba(231,196,140,0.34);--field:#fdf7ed;--fline:#fdf7ed;--ftext:#150b06;--fhint:#6e655e;--btn:linear-gradient(180deg,#f0d6a6,#d3a765);--btnt:#150b06;--sh:rgba(0,0,0,.42);--brand:#fff6e6;--halo:rgba(0,0,0,.85);color-scheme:dark}
+:root{--bg:#170c07;--glow:#4a2713;--ink:#fbf6ed;--acc:#e7c48c;--muted:#cabead;--card:rgba(20,10,6,0.66);--on:rgba(109,74,46,0.72);--hair:rgba(231,196,140,0.34);--field:#fdf7ed;--fline:#fdf7ed;--ftext:#150b06;--fhint:#6e655e;--btn:linear-gradient(180deg,#f0d6a6,#d3a765);--btnt:#150b06;--sh:rgba(0,0,0,.42);--brand:#fff6e6;--halo:rgba(0,0,0,.85);--y:86vw;--fade:linear-gradient(#170c07,rgba(23,12,7,0) 24vw);--pan:rgba(23,12,7,0.8);--pan2:rgba(23,12,7,0.68);--scr:rgba(23,12,7,0.84);--room:url(../img/c2/room_leopard.jpg);color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0;padding:0;overflow-x:hidden}html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);min-height:100vh;font-family:"Cairo",Tahoma,sans-serif}
 .bg{position:fixed;inset:0;z-index:0;background:radial-gradient(120% 62% at 50% 66%,var(--glow),transparent 72%)}
@@ -65,9 +65,21 @@ body{background:var(--bg);color:var(--ink);min-height:100vh;font-family:"Cairo",
 @media(min-width:521px){.tf-pk .tf-pic{height:352px}}
 @media(max-width:345px){.tf-pk .tf-pr b{font-size:23px}.tf-pk .tf-pr small{font-size:14.5px}.tf-pk .tf-q{gap:4px}.tf-pk .tf-q b{font-size:12.5px}.tf-pk .tf-q strong{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.bg:after{animation:none}html{scroll-behavior:auto}}
+
+/* the room behind the page: starts under the photo, then stays still while she scrolls */
+body{position:relative;overflow-x:visible}
+.tf-pk{padding:0 22px 14px}.tf-pk .tf-pic{margin:0 -22px}.tf-pk .tf-q{gap:4px}.tf-pk .tf-duo{text-wrap:balance}
+.bg{position:absolute;inset:0;padding-top:var(--y);background:none}.bg:after{display:none}
+.bg i{position:sticky;top:0;display:block;height:100vh;background:var(--fade),var(--bg) var(--room) 50% 0/cover no-repeat}
+.tf-pk .tf-pr{z-index:1}.tf-pk .tf-pr:before{content:"";position:absolute;inset:-12px -22px -8px;z-index:-1;pointer-events:none;background:radial-gradient(58% 62% at 50% 52%,var(--scr) 52%,transparent)}
+.tf-pk .tf-note{margin-top:7px;padding:1px 10px 4px;background:var(--pan2);border-radius:15px}.tf-pk .tf-under{margin-top:118px;padding:9px 10px 12px;background:var(--pan2);border:1px solid var(--hair);border-radius:18px}.tf-pk .tf-under .tf-duo{margin-top:0}.tf-pk .tf-under .tf-tags{margin-top:8px}
+.more{width:max-content;margin:10px auto 0;padding:2px 18px 5px;border-radius:20px;background:var(--pan);border:1px solid var(--hair)}
+.rs{padding:14px 10px 92px}.rs .in{background:var(--pan);border:1px solid var(--hair);border-radius:26px;padding:22px 12px 18px;box-shadow:0 14px 34px var(--sh)}
+@media(min-width:521px){.bg{padding-top:0}}
+@media(max-width:345px){.tf-pk{padding:0 12px 14px}.tf-pk .tf-pic{margin:0 -12px}}
 </style>
 <script src="../t.js"></script>
-</head><body data-page="product" data-value="199"><div class="bg"></div><div class="wrap">
+</head><body data-page="product" data-value="199"><div class="bg"><i></i></div><div class="wrap">
 <div class="tf-pk" id="order">
 <form action="https://script.google.com/macros/s/AKfycbyZqEClmS7FjhlY4qy6xOH4J3c1-ZdD7uYYAQ2Y-Swn9dBIeH88DzP36v_nhFP2EzfGtg/exec" method="POST" accept-charset="UTF-8">
 <input type="hidden" name="المنتج" value="نظارة + كليب ديال الشمس – نمري رمادي">
@@ -91,8 +103,8 @@ body{background:var(--bg);color:var(--ink);min-height:100vh;font-family:"Cairo",
 <input class="tf-fi" type="text" name="العنوان" placeholder="العنوان (الحي، الزنقة، رقم الدار)" required>
 <button type="submit" class="tf-btn" id="btn">اطلبي دابا</button>
 <div class="tf-note">التوصيل فابور • الخلاص عند الاستلام</div>
-<div class="tf-duo">جوج نظارات ب 370 درهم: وحدة ليك و وحدة لي عزيزة عليك</div>
-<div class="tf-tags"><span>Polarisé</span><span>ضد الضو الزرق</span><span>نظارة + كليب</span></div>
+<div class="tf-under"><div class="tf-duo">جوج نظارات ب 370 درهم: وحدة ليك و وحدة لي عزيزة عليك</div>
+<div class="tf-tags"><span>Polarisé</span><span>ضد الضو الزرق</span><span>نظارة + كليب</span></div></div>
 </div></div></form></div>
 <div class="more">تفاصيل أكثر</div>
 
